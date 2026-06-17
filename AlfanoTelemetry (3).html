@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060609">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KartData">
+<title>Alfano 7 — Kart Telemetry</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Alfano%207%20Kart%20Telemetry%22%2C%22short_name%22%3A%22KartData%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23060609%22%2C%22theme_color%22%3A%22%23060609%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%3E%3Crect%20width%3D'512'%20height%3D'512'%20fill%3D'%23060609'%20rx%3D'110'%2F%3E%3Crect%20x%3D'56'%20y%3D'56'%20width%3D'400'%20height%3D'400'%20rx%3D'70'%20fill%3D'%2300e864'%20opacity%3D'.12'%2F%3E%3Ctext%20x%3D'256'%20y%3D'326'%20font-family%3D'system-ui'%20font-weight%3D'900'%20font-size%3D'230'%20fill%3D'%2300e864'%20text-anchor%3D'middle'%3EA7%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%23060609' rx='110'/><rect x='56' y='56' width='400' height='400' rx='70' fill='%2300e864' opacity='.14'/><text x='256' y='326' font-family='system-ui' font-weight='900' font-size='230' fill='%2300e864' text-anchor='middle'>A7</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#060609;--s1:#0d0d14;--s2:#14141f;--s3:#1a1a28;--s4:#222232;
+  --green:#00e864;--blue:#0a84ff;--yellow:#ffd60a;--red:#ff453a;--orange:#ff9f0a;--purple:#bf5af2;--teal:#5ac8fa;
+  --white:#f5f5f7;--sub:#8e8e93;--dim:#28283c;--sep:rgba(255,255,255,.06);
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;
+  --mono:'SF Mono','Fira Mono','Menlo','Courier New',monospace;
+  --nav-h:52px;--tab-h:44px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+  --bar-h:calc(56px + var(--safe-bot));
+}
+/* Safe-area body padding for bottom bar */
+body{padding-bottom:var(--bar-h)!important}
+html{overscroll-behavior:none;background:var(--bg)}
+html,body{background:var(--bg);color:var(--white);font-family:var(--font);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* NAV */
+.nav{height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;
+  padding-top:var(--safe-top);
+  border-bottom:.5px solid var(--sep);
+  position:sticky;top:0;z-index:300;
+  background:rgba(6,6,9,.9);backdrop-filter:saturate(200%) blur(32px);-webkit-backdrop-filter:saturate(200%) blur(32px)}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:34px;height:34px;border-radius:10px;
+  background:var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900;color:#000;letter-spacing:-.5px;
+  box-shadow:0 0 0 1px rgba(0,232,100,.3),0 4px 16px rgba(0,232,100,.2)}
+.nav-title{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:-.4px}
+.nav-sub{font-size:9px;color:var(--sub);font-family:var(--mono);letter-spacing:.8px;margin-top:1px;text-transform:uppercase}
+.nav-badge{display:flex;align-items:center;gap:5px;
+  background:rgba(0,232,100,.1);border:.5px solid rgba(0,232,100,.2);
+  border-radius:20px;padding:5px 10px;font-size:9.5px;color:var(--green);font-family:var(--mono);letter-spacing:.5px;font-weight:600}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+
+/* TABS */
+.tabs-wrap{position:sticky;top:calc(var(--nav-h) + var(--safe-top));z-index:200;
+  background:rgba(6,6,9,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:.5px solid var(--sep)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 12px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:none}.tab-icon{display:none}/* old top tabs hidden */
+
+/* ══ iOS BOTTOM TAB BAR ══ */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:500;
+  height:var(--bar-h);
+  padding-bottom:var(--safe-bot);
+  padding-left:var(--safe-l);
+  padding-right:var(--safe-r);
+  background:rgba(8,8,14,.94);
+  backdrop-filter:saturate(180%) blur(32px);
+  -webkit-backdrop-filter:saturate(180%) blur(32px);
+  border-top:.5px solid rgba(255,255,255,.09);
+}
+.bar-tabs{display:flex;flex:1;height:56px;align-items:flex-start;padding-top:6px}
+.bar-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  padding:0 2px;position:relative;transition:opacity .1s}
+.bar-tab:active{opacity:.5}
+.bar-tab-icon{font-size:23px;line-height:1.1;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1);display:block}
+.bar-tab.active .bar-tab-icon{transform:scale(1.15)}
+.bar-tab-label{font-size:9.5px;font-weight:500;color:var(--sub);
+  letter-spacing:.05px;transition:color .15s;line-height:1}
+.bar-tab.active .bar-tab-label{color:var(--green);font-weight:600}
+.bar-tab-badge{
+  position:absolute;top:0;right:calc(50% - 20px);
+  min-width:16px;height:16px;border-radius:9px;
+  background:var(--red);color:#fff;
+  font-size:9px;font-weight:700;font-family:var(--mono);
+  display:none;align-items:center;justify-content:center;
+  padding:0 4px;border:1.5px solid var(--bg);line-height:1}
+.bar-tab.badged .bar-tab-badge{display:flex}
+
+/* PANELS */
+.panel{display:none;padding:14px 14px 40px}
+.panel.active{display:block;animation:slideUp .25s cubic-bezier(.22,1,.36,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD — frosted glass surface */
+.card{background:var(--s1);border:.5px solid var(--sep);
+  border-radius:var(--r-lg);overflow:hidden;margin-bottom:11px;
+  box-shadow:0 1px 0 rgba(255,255,255,.03)}
+.card-hd{display:flex;justify-content:space-between;align-items:center;
+  padding:11px 15px 10px;border-bottom:.5px solid var(--sep)}
+.card-title{font-size:12px;font-weight:600;letter-spacing:.1px;color:var(--white)}
+.card-sub{font-size:10.5px;color:var(--sub);font-family:var(--mono)}
+
+/* STAT GRID */
+.sg{display:grid;grid-template-columns:repeat(4,1fr)}
+.sc{padding:14px 10px 12px;border-right:.5px solid var(--sep);border-bottom:.5px solid var(--sep)}
+.sc:nth-child(4n){border-right:none}
+.sc:nth-last-child(-n+4){border-bottom:none}
+.si{font-size:15px;margin-bottom:6px;line-height:1}
+.sv{font-size:15px;font-weight:600;font-family:var(--display);line-height:1;letter-spacing:-.4px}
+.sl{font-size:7px;font-family:var(--mono);letter-spacing:1.1px;color:var(--sub);margin-top:5px;text-transform:uppercase}
+
+/* PILLS */
+.pills-scroll{display:flex;gap:7px;padding:11px 14px;overflow-x:auto;scrollbar-width:none}
+.pills-scroll::-webkit-scrollbar{display:none}
+.pill{flex:1;min-width:72px;max-width:120px;padding:10px 7px 9px;border-radius:12px;
+  border:1.5px solid var(--dim);background:var(--s2);cursor:pointer;
+  transition:transform .15s cubic-bezier(.22,1,.36,1),border-color .15s,background .15s;
+  text-align:center;user-select:none}
+.pill:active{transform:scale(.96)}
+.pill.active{background:var(--s3)}
+.p-num{font-size:8.5px;font-family:var(--mono);color:var(--sub);margin-bottom:3px;letter-spacing:.6px;text-transform:uppercase}
+.p-time{font-size:16px;font-weight:700;font-family:var(--display);letter-spacing:-.6px;line-height:1.1}
+.p-delta{font-size:9.5px;font-family:var(--mono);margin-top:3px;font-weight:600}
+.p-bar{height:2px;border-radius:2px;margin-top:8px;transition:background .2s}
+
+/* CHIP TOGGLES */
+.tog-row{display:flex;gap:5px;padding:0 14px 10px;flex-wrap:wrap}
+.tog{display:inline-flex;align-items:center;gap:5px;
+  padding:5px 11px;border-radius:20px;
+  border:.5px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);
+  font-size:10.5px;font-family:var(--mono);color:var(--sub);
+  cursor:pointer;transition:all .14s;white-space:nowrap;user-select:none;font-weight:500}
+.tog:active{transform:scale(.94)}
+.tog.on{border-color:transparent}
+.tog.gn{background:var(--green);color:#000;border-color:var(--green)}
+.tog.bl{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tog.yl{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.tog.rd{background:var(--red);color:#fff;border-color:var(--red)}
+.tog.pu{background:var(--purple);color:#fff;border-color:var(--purple)}
+.tog.or{background:var(--orange);color:#000;border-color:var(--orange)}
+.tog.tl{background:var(--teal);color:#000;border-color:var(--teal)}
+.tog-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* CHART */
+.cw{padding:2px 10px 8px}
+canvas.ch{display:block;width:100%}
+
+/* LAP LIST */
+.ll-hd{display:grid;grid-template-columns:20px 1fr 66px 50px 50px;
+  padding:6px 15px;font-size:7.5px;font-family:var(--mono);color:var(--sub);
+  letter-spacing:1.2px;text-transform:uppercase;border-bottom:.5px solid var(--sep)}
+.ll-row{display:grid;grid-template-columns:20px 1fr 66px 50px 50px;
+  align-items:center;padding:10px 15px;
+  border-bottom:.5px solid rgba(255,255,255,.025);cursor:pointer;transition:background .12s}
+.ll-row:last-child{border-bottom:none}
+.ll-row:active,.ll-row.sel{background:rgba(0,232,100,.04)}
+.ll-n{font-size:11px;font-weight:700;font-family:var(--mono)}
+.ll-t{font-size:13.5px;font-weight:500;font-family:var(--display);letter-spacing:-.3px}
+.ll-d{font-size:11px;font-family:var(--mono);text-align:right;font-weight:600}
+.ll-s{font-size:10px;color:var(--sub);font-family:var(--mono);text-align:right}
+.ll-b{font-size:7px;font-family:var(--mono);font-weight:700;
+  padding:2.5px 6px;border-radius:5px;float:right;letter-spacing:.6px;text-transform:uppercase}
+
+/* SECTION HEADER */
+.section-hd{display:flex;align-items:baseline;justify-content:space-between;padding:8px 1px 10px;margin-top:2px}
+.section-hd-title{font-size:22px;font-family:var(--display);font-weight:700;letter-spacing:-.6px}
+.section-hd-action{font-size:12px;color:var(--blue);font-weight:500;cursor:pointer}
+
+/* ══ MAP SYSTEM ══ */
+.map-card{background:var(--s1);border:.5px solid var(--sep);border-radius:var(--r-lg);overflow:hidden;margin-bottom:11px}
+.map-toolbar{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 13px;border-bottom:.5px solid var(--sep);gap:8px;flex-wrap:wrap;min-height:46px}
+.map-tools-left{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.map-tools-right{display:flex;align-items:center;gap:4px}
+.map-btn{width:30px;height:30px;border-radius:8px;
+  border:.5px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);
+  color:var(--white);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .13s;user-select:none;font-family:var(--mono);font-weight:700}
+.map-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+.map-btn:active{transform:scale(.86)}
+.map-viewport{position:relative;overflow:hidden;background:var(--bg);cursor:grab;touch-action:none}
+.map-viewport:active{cursor:grabbing}
+.map-viewport canvas{position:absolute;top:0;left:0;pointer-events:none;display:block}
+
+/* Map lap toggles in footer */
+.map-footer{display:flex;align-items:center;gap:6px;padding:8px 13px 10px;flex-wrap:wrap;border-top:.5px solid var(--sep)}
+.ml{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none;
+  padding:4px 8px 4px 6px;border-radius:20px;transition:all .13s;
+  border:.5px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03)}
+.ml:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+.ml.lap-hidden{opacity:.32;filter:saturate(0)}
+.ml-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ml-name{font-size:9.5px;color:var(--white);font-family:var(--mono);font-weight:500}
+.hm-scale{display:flex;align-items:center;gap:5px;margin-left:auto}
+.hm-bar{width:50px;height:4px;border-radius:3px;background:linear-gradient(90deg,#ff453a,#ffd60a,#00e864);flex-shrink:0}
+.hm-lbl{font-size:8px;color:var(--sub);font-family:var(--mono)}
+
+/* GHOST / SCRUBBER */
+.ghost-wrap{padding:0 14px 14px}
+.scrub-area{position:relative;height:24px;display:flex;align-items:center;margin-bottom:2px}
+.scrub-track{position:absolute;inset:10px 0;background:var(--s3);border-radius:3px;pointer-events:none}
+.scrub-fill{position:absolute;top:10px;bottom:10px;left:0;border-radius:3px;pointer-events:none;
+  background:linear-gradient(90deg,var(--green),var(--blue));transition:width .04s}
+input[type=range]{-webkit-appearance:none;appearance:none;position:relative;
+  width:100%;height:24px;background:transparent;z-index:2;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;
+  border-radius:50%;background:var(--white);border:3px solid var(--green);
+  box-shadow:0 2px 12px rgba(0,0,0,.7),0 0 0 1px rgba(0,232,100,.25)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--white);border:3px solid var(--green)}
+.g-dist-row{display:flex;justify-content:space-between;font-size:9px;font-family:var(--mono);color:var(--sub);margin-bottom:7px}
+.ghud{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+@media(min-width:500px){.ghud{grid-template-columns:repeat(6,1fr)}}
+.hc{background:var(--s2);border-radius:12px;padding:10px 8px 8px;text-align:center;border:.5px solid var(--sep)}
+.hv{font-size:18px;font-weight:700;font-family:var(--display);letter-spacing:-.5px;line-height:1}
+.hl{font-size:7px;font-family:var(--mono);letter-spacing:1.1px;color:var(--sub);margin-top:4px;text-transform:uppercase}
+.chud{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.cs{background:var(--s2);border-radius:12px;padding:11px 10px;text-align:center;border:.5px solid var(--sep)}
+.cv{font-size:17px;font-weight:700;font-family:var(--display);letter-spacing:-.5px}
+.cl2{font-size:8px;font-family:var(--mono);letter-spacing:1px;color:var(--sub);margin-top:3px;text-transform:uppercase}
+.cd{text-align:center;font-size:20px;font-family:var(--display);font-weight:800;padding:4px 2px;letter-spacing:-.5px}
+.play-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:12px;border-radius:12px;border:.5px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.04);cursor:pointer;
+  font-size:11.5px;font-family:var(--mono);color:var(--white);transition:all .15s;margin:8px 0;font-weight:600;letter-spacing:.2px}
+.play-btn:hover{background:rgba(255,255,255,.08);border-color:var(--green)}
+.play-btn.playing{background:rgba(0,232,100,.09);border-color:var(--green);color:var(--green)}
+
+/* INSIGHTS */
+.insight-card{background:var(--s1);border:.5px solid var(--sep);
+  border-radius:var(--r-lg);padding:14px 15px;margin-bottom:9px;
+  display:flex;gap:12px;align-items:flex-start;transition:background .12s}
+.insight-card:active{background:var(--s2)}
+.ins-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:17px;flex-shrink:0;margin-top:1px}
+.ins-title{font-size:13px;font-weight:600;letter-spacing:-.2px;margin-bottom:5px;line-height:1.35}
+.ins-desc{font-size:12px;color:var(--sub);line-height:1.62}
+.ins-metric{font-size:10px;font-family:var(--mono);margin-top:8px;
+  padding:5px 9px;border-radius:7px;display:inline-block;font-weight:600;letter-spacing:.2px}
+.insights-header{display:flex;align-items:center;gap:10px;padding:2px 0 12px}
+.insights-header-title{font-size:22px;font-family:var(--display);font-weight:700;letter-spacing:-.6px}
+.insights-badge{font-size:9.5px;font-family:var(--mono);
+  background:rgba(0,232,100,.1);color:var(--green);
+  border:.5px solid rgba(0,232,100,.22);border-radius:20px;padding:4px 10px;font-weight:600}
+
+/* IMPORT */
+.drop-zone{border:1.5px dashed rgba(255,255,255,.1);border-radius:16px;
+  padding:32px 18px;text-align:center;cursor:pointer;transition:all .18s;margin-bottom:11px}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--green);background:rgba(0,232,100,.04)}
+.dz-icon{width:50px;height:50px;border-radius:14px;background:rgba(0,232,100,.1);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px}
+.dz-title{font-size:15px;font-weight:600;margin-bottom:5px;letter-spacing:-.2px}
+.dz-sub{font-size:11.5px;color:var(--sub);line-height:1.65}
+#fileInput{display:none}
+.imp-item{display:flex;align-items:center;justify-content:space-between;
+  background:var(--s2);border-radius:11px;padding:11px 12px;margin-bottom:7px;
+  border:.5px solid var(--sep)}
+.imp-l{display:flex;align-items:center;gap:10px}
+.imp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.imp-name{font-size:12.5px;font-weight:600;letter-spacing:-.1px}
+.imp-meta{font-size:10px;color:var(--sub);font-family:var(--mono);margin-top:2px}
+.imp-rm{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.05);border:none;
+  color:var(--sub);cursor:pointer;font-size:15px;transition:all .13s;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.imp-rm:hover{background:rgba(255,69,58,.18);color:var(--red)}
+
+/* SECTOR CHIPS */
+.schips{display:flex;gap:5px;padding:8px 14px;overflow-x:auto;scrollbar-width:none}
+.schips::-webkit-scrollbar{display:none}
+.chip{background:rgba(10,132,255,.09);border:.5px solid rgba(10,132,255,.18);
+  border-radius:7px;padding:4px 8px;font-size:8.5px;font-family:var(--mono);white-space:nowrap}
+.chip b{color:var(--blue);font-weight:700;margin-right:3px}
+
+/* GF LEGEND */
+.gfl{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:4px 14px 10px}
+.gfl-i{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--sub);font-family:var(--mono)}
+.gfl-d{width:8px;height:8px;border-radius:50%}
+
+/* SELECT */
+select{background:var(--s2);color:var(--white);border:.5px solid rgba(255,255,255,.09);
+  border-radius:10px;padding:9px 12px;font-size:13px;font-family:var(--mono);
+  width:100%;cursor:pointer;outline:none;transition:border-color .15s;-webkit-appearance:none}
+select:focus{border-color:var(--green)}
+
+/* MAP LAP VISIBILITY ROWS */
+.map-lap-row{display:flex;align-items:center;gap:10px;padding:9px 0;
+  border-bottom:.5px solid var(--sep);cursor:pointer;transition:opacity .15s}
+.map-lap-row:last-child{border-bottom:none}
+.map-lap-row.hidden-lap{opacity:.38}
+.map-lap-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.map-lap-on{font-size:10px;font-family:var(--mono);font-weight:700;letter-spacing:.5px}
+
+@media(min-width:900px){body{max-width:940px;margin:0 auto}}
+
+/* PWA / iOS standalone */
+html{overscroll-behavior:none}
+.pwa-mode .nav{padding-top:calc(var(--safe-top) + 14px);
+  height:calc(var(--nav-h) + var(--safe-top))}
+.panel{-webkit-overflow-scrolling:touch}
+.pill:active{transform:scale(.94)!important;transition:transform .08s!important}
+.tog:active{opacity:.6;transition:opacity .08s}
+.bar-tab:active .bar-tab-icon{transform:scale(.84)!important;transition:transform .08s!important}
+.bar-tab,.pill,.tog,.map-btn,.ll-row,.play-btn{-webkit-user-select:none;user-select:none}
+@media(max-width:600px){.map-btn{width:36px;height:36px}}
+
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">A7</div>
+    <div>
+      <div class="nav-title">Kart Telemetry</div>
+      <div class="nav-sub">ALFANO 7 · HASKOVO</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button id="installBtn" onclick="triggerInstall()" style="display:none;
+      align-items:center;gap:5px;
+      background:rgba(0,232,100,.12);border:.5px solid rgba(0,232,100,.28);
+      color:var(--green);border-radius:20px;padding:5px 12px;
+      font-size:10px;font-weight:700;font-family:var(--mono);cursor:pointer;">
+      ⬇ Install
+    </button>
+    <div class="nav-badge"><div class="pulse"></div>LIVE</div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('overview')"><span class="tab-icon">◉</span>Overview</div>
+    <div class="tab" onclick="switchTab('telemetry')"><span class="tab-icon">〜</span>Telemetry</div>
+    <div class="tab" onclick="switchTab('map')"><span class="tab-icon">⊹</span>Track Map</div>
+    <div class="tab" onclick="switchTab('ghost')"><span class="tab-icon">◎</span>Ghost Kart</div>
+    <div class="tab" onclick="switchTab('insights')"><span class="tab-icon">✦</span>AI Insights</div>
+    <div class="tab" onclick="switchTab('import')"><span class="tab-icon">+</span>Import</div>
+  </div>
+</div>
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<div class="panel active" id="panel-overview">
+  <div class="section-hd">
+    <div class="section-hd-title">Session</div>
+    <div class="section-hd-action" id="ov-count">3 laps</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Performance</span><span class="card-sub" id="ov-session">30 May 2026</span></div>
+    <div class="sg">
+      <div class="sc"><div class="si">🏁</div><div class="sv" id="ov-best" style="color:var(--green)">0:45.0</div><div class="sl">Best Lap</div></div>
+      <div class="sc"><div class="si">✦</div><div class="sv" style="color:var(--blue)">0:44.6</div><div class="sl">Theo Best</div></div>
+      <div class="sc"><div class="si">⚡</div><div class="sv" id="ov-topspd" style="color:var(--yellow)">118.3</div><div class="sl">Top km/h</div></div>
+      <div class="sc"><div class="si">🛤</div><div class="sv" id="ov-dist" style="color:var(--sub)">808m</div><div class="sl">Track Len</div></div>
+      <div class="sc"><div class="si">🌡</div><div class="sv" id="ov-egt" style="color:var(--orange)">475°</div><div class="sl">Avg EGT</div></div>
+      <div class="sc"><div class="si">⟳</div><div class="sv" id="ov-rpm" style="color:var(--sub)">14,716</div><div class="sl">Peak RPM</div></div>
+      <div class="sc"><div class="si">🔻</div><div class="sv" id="ov-brk" style="color:var(--red)">1.82g</div><div class="sl">Pk Brake</div></div>
+      <div class="sc"><div class="si">🔺</div><div class="sv" id="ov-acc" style="color:var(--green)">1.17g</div><div class="sl">Pk Accel</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Lap Times</span></div>
+    <div class="pills-scroll" id="ovPills"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Lap Analysis</span><span class="card-sub" id="lap-count-lbl">3 laps</span></div>
+    <div class="ll-hd"><span>#</span><span>Time</span><span style="text-align:right">Δ Best</span><span style="text-align:right">km/h</span><span></span></div>
+    <div id="lapList"></div>
+  </div>
+</div>
+
+<!-- ══════════════ TELEMETRY ══════════════ -->
+<div class="panel" id="panel-telemetry">
+  <div class="section-hd">
+    <div class="section-hd-title">Telemetry</div>
+    <div class="card-sub" id="tele-ref">Lap 12 · 0:45.0</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Lap Select</span></div>
+    <div class="pills-scroll" id="telePills"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Channel</span></div>
+    <div class="tog-row">
+      <span class="tog on gn" id="tSpd" onclick="setTeleMode('speed')">Speed km/h</span>
+      <span class="tog" id="tRpm" onclick="setTeleMode('rpm')">RPM</span>
+      <span class="tog" id="tGf" onclick="setTeleMode('gforce')">G-Force</span>
+      <span class="tog" id="tEgt" onclick="setTeleMode('egt')">EGT °C</span>
+    </div>
+    <div class="tog-row" id="lapOverlayRow" style="padding-top:0"></div>
+    <div class="cw" style="height:185px"><canvas class="ch" id="teleChart" style="height:185px"></canvas></div>
+    <div class="schips" id="sectorChips"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Tyre Friction Circle</span><span class="card-sub" id="gf-ref">All laps</span></div>
+    <div class="cw" style="height:220px"><canvas class="ch" id="gfChart" style="height:220px"></canvas></div>
+    <div class="gfl" id="gfLegend"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Speed Delta</span><span class="card-sub" id="deltaRef">L12 vs L11</span></div>
+    <div class="tog-row">
+      <span class="tog on" id="dRef11" onclick="setDeltaRef('Lap 11')">vs Lap 11</span>
+      <span class="tog" id="dRef10" onclick="setDeltaRef('Lap 10')">vs Lap 10</span>
+    </div>
+    <div class="cw" style="height:140px"><canvas class="ch" id="deltaChart" style="height:140px"></canvas></div>
+    <p style="font-size:9.5px;color:var(--sub);padding:0 15px 10px;font-family:var(--mono)">Green = L12 faster · Red = L12 slower vs reference</p>
+  </div>
+</div>
+
+<!-- ══════════════ TRACK MAP (dedicated tab) ══════════════ -->
+<div class="panel" id="panel-map">
+  <div class="section-hd">
+    <div class="section-hd-title">Track Map</div>
+    <span class="card-sub">Haskovo #23 · ~808m</span>
+  </div>
+
+  <div class="map-card">
+    <div class="map-toolbar">
+      <div class="map-tools-left">
+        <!-- Perspective toggle -->
+        <div class="tog on gn" id="togPersp" onclick="togglePersp()" style="font-size:10px">⊤ Top View</div>
+        <!-- Heat map toggle -->
+        <div class="tog on bl" id="togHeat" onclick="toggleHeat()" style="font-size:10px">⚡ Speed Map</div>
+      </div>
+      <div class="map-tools-right">
+        <div class="map-btn" onclick="mapZoom('mainMap',1.35)" title="Zoom in">+</div>
+        <div class="map-btn" onclick="mapZoom('mainMap',.74)" title="Zoom out">−</div>
+        <div class="map-btn" onclick="mapReset('mainMap')" title="Reset" style="font-size:12px">⊙</div>
+      </div>
+    </div>
+    <div class="map-viewport" id="mainMap" style="height:300px"></div>
+    <div class="map-footer" id="mainMapFooter">
+      <!-- lap toggles rendered by JS -->
+      <div class="hm-scale" id="mainHmScale">
+        <span class="hm-lbl">Slow</span><div class="hm-bar"></div><span class="hm-lbl">Fast</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini stats for visible laps -->
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Lap Visibility</span><span class="card-sub">Tap a lap to toggle on map</span></div>
+    <div id="mapLapToggles" style="padding:10px 15px 12px;display:flex;flex-direction:column;gap:7px"></div>
+  </div>
+</div>
+
+<!-- ══════════════ GHOST KART ══════════════ -->
+<div class="panel" id="panel-ghost">
+  <div class="section-hd"><div class="section-hd-title">Ghost Kart</div><span class="card-sub" id="ghost-label">L12 vs L11</span></div>
+
+  <div class="card">
+    <div class="card-hd"><span class="card-title">Compare</span></div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 15px">
+      <div><div style="font-size:9px;font-family:var(--mono);color:var(--sub);letter-spacing:1px;margin-bottom:5px">LAP A</div>
+        <select id="ghostA" onchange="updateGhost()"></select></div>
+      <div style="font-size:11px;color:var(--sub);font-family:var(--mono);padding-top:18px;font-weight:600">VS</div>
+      <div><div style="font-size:9px;font-family:var(--mono);color:var(--sub);letter-spacing:1px;margin-bottom:5px">LAP B</div>
+        <select id="ghostB" onchange="updateGhost()"></select></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 15px 10px">
+      <div class="map-btn" onclick="mapZoom('ghostMap',1.35)">+</div>
+      <div style="font-size:9px;color:var(--sub);font-family:var(--mono)">GHOST TRACK · Drag to pan · Pinch to zoom</div>
+      <div style="display:flex;gap:5px"><div class="map-btn" onclick="mapZoom('ghostMap',.74)">−</div><div class="map-btn" onclick="mapReset('ghostMap')" style="font-size:12px">⊙</div></div>
+    </div>
+    <div class="map-viewport" id="ghostMap" style="height:260px;margin:0 15px 0;border-radius:12px;overflow:hidden"></div>
+    <div class="ghost-wrap" style="padding-top:14px">
+      <div class="g-dist-row"><span>0m</span><span id="gDistLbl">0m</span><span id="gMaxDist">808m</span></div>
+      <div class="scrub-area">
+        <div class="scrub-track"></div>
+        <div class="scrub-fill" id="scrubFill" style="width:0%"></div>
+        <input type="range" id="ghostScrub" min="0" max="100" value="0" step="0.1" oninput="onScrub(this.value)">
+      </div>
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">
+        <span id="playIcon">▶</span><span id="playLabel">Animate Ghost Karts</span>
+      </button>
+      <div class="ghud">
+        <div class="hc"><div class="hv" id="h-sa" style="color:var(--green)">—</div><div class="hl" id="h-sa-l">SPD A</div></div>
+        <div class="hc"><div class="hv" id="h-sb" style="color:var(--blue)">—</div><div class="hl" id="h-sb-l">SPD B</div></div>
+        <div class="hc"><div class="hv" id="h-ra" style="color:var(--green)">—</div><div class="hl">RPM A</div></div>
+        <div class="hc"><div class="hv" id="h-rb" style="color:var(--blue)">—</div><div class="hl">RPM B</div></div>
+        <div class="hc"><div class="hv" id="h-ga" style="color:var(--green)">—</div><div class="hl">G-A</div></div>
+        <div class="hc"><div class="hv" id="h-gb" style="color:var(--blue)">—</div><div class="hl">G-B</div></div>
+      </div>
+      <div class="chud">
+        <div class="cs"><div class="cv" id="c-ta" style="color:var(--green)">—</div><div class="cl2" id="c-na">LAP A</div></div>
+        <div class="cd" id="c-delta" style="color:var(--sub)">±0.0s</div>
+        <div class="cs"><div class="cv" id="c-tb" style="color:var(--blue)">—</div><div class="cl2" id="c-nb">LAP B</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ AI INSIGHTS ══════════════ -->
+<div class="panel" id="panel-insights">
+  <div class="insights-header">
+    <div class="insights-header-title">AI Insights</div>
+    <div class="insights-badge" id="insights-lap-badge">3 laps</div>
+  </div>
+  <div id="insightsList"></div>
+</div>
+
+<!-- ══════════════ IMPORT ══════════════ -->
+<div class="panel" id="panel-import">
+  <div class="section-hd"><div class="section-hd-title">Import</div></div>
+  <div class="drop-zone" id="dropZone"
+    onclick="document.getElementById('fileInput').click()"
+    ondragover="event.preventDefault();this.classList.add('drag')"
+    ondragleave="this.classList.remove('drag')"
+    ondrop="handleDrop(event)">
+    <div class="dz-icon">📂</div>
+    <div class="dz-title">Import Alfano 7 CSV</div>
+    <div class="dz-sub">Tap to browse or drag &amp; drop files<br>
+      <span style="font-size:10.5px;font-family:var(--mono);letter-spacing:.5px;color:var(--sub);margin-top:4px;display:block">LAP_XX_ALFANO7_*.csv</span></div>
+    <input type="file" id="fileInput" multiple accept=".csv" onchange="handleFiles(this.files)">
+  </div>
+  <div class="card" style="padding:14px 15px">
+    <div style="font-size:11px;font-weight:600;margin-bottom:10px;letter-spacing:.1px">Loaded Sessions</div>
+    <div id="importedList"></div>
+  </div>
+  <div class="card" style="padding:14px 15px">
+    <div style="font-size:11px;font-weight:600;margin-bottom:8px">Format Guide</div>
+    <div style="font-size:11.5px;color:var(--sub);line-height:1.7">
+      Compatible with <b style="color:var(--white)">Alfano 7</b> lap exports.<br>
+      Required: <span style="color:var(--blue);font-family:var(--mono);font-size:11px">Speed GPS, RPM, Lat., Lon., Gf. X, Gf. Y, T2</span><br>
+      GPS = degrees×10⁶ · Speed = raw÷10 km/h · G = (raw−1000)÷100 · 10Hz
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const RAW = {"Lap 10":{"lap_time_s":51.3,"total_dist_m":804.9,"max_speed":114.9,"avg_speed":56.5,"max_rpm":14478,"avg_rpm":10057,"max_gfx":0.95,"min_gfx":-1.16,"max_gfy":0.83,"min_gfy":-0.98,"avg_egt":417.9,"ghost":[[41.963915,25.551613,97.5,12366,-0.26,-0.33,566.3,0,1],[41.963898,25.55162,99.2,12701,-0.21,-0.45,568.7,0,1],[41.963885,25.551623,100.9,12847,-0.21,-0.43,569.7,0,1],[41.963861,25.55163,102.2,13086,-0.24,-0.42,574.6,0,1],[41.963836,25.551636,103.7,13215,-0.2,-0.42,578.7,0,0],[41.96381,25.551645,105.3,13324,-0.12,-0.39,580.5,0,0],[41.963785,25.551651,106.6,13507,-0.19,-0.43,581.0,0,0],[41.96376,25.55166,107.8,13639,-0.18,-0.35,579.5,0,0],[41.963733,25.551668,109.8,13834,-0.21,-0.34,577.8,0,1],[41.963706,25.551675,110.2,14084,-0.29,-0.22,575.7,0,1],[41.963666,25.551688,111.3,14044,-0.42,-0.27,574.8,0,1],[41.963653,25.551693,112.0,14134,-0.6,-0.2,575.2,0,1],[41.963625,25.551701,113.0,14419,-0.79,-0.25,576.8,0,1],[41.963598,25.551711,113.3,12655,-0.84,-0.19,577.6,0,1],[41.96357,25.551721,114.6,12892,-1.02,-0.11,576.1,0,1],[41.96353,25.551738,114.9,13071,-1.02,0.12,573.8,0,1],[41.963503,25.55175,114.4,12484,-0.99,0.26,571.5,0,1],[41.963488,25.551756,113.3,12437,-0.84,0.33,566.8,0,1],[41.963461,25.551771,112.1,12440,-0.87,0.39,553.4,0,1],[41.963436,25.551785,110.8,11904,-0.85,0.43,538.1,0,1],[41.963398,25.551806,109.0,11874,-0.84,0.45,523.2,0,1],[41.963385,25.551815,107.4,11333,-1.0,0.58,498.4,0,1],[41.96336,25.55183,105.9,11439,-1.15,0.62,477.0,0,1],[41.963336,25.551846,102.8,10681,-1.14,0.58,464.2,0,1],[41.963313,25.551863,100.7,11080,-1.08,0.44,450.0,0,1],[41.963281,25.55189,99.7,10861,-1.13,0.46,439.4,0,1],[41.963261,25.551908,98.1,10436,-0.91,0.54,433.6,0,1],[41.963251,25.551918,95.7,10016,-0.74,0.44,428.5,0,1],[41.963231,25.551936,93.9,10670,-0.79,0.47,421.2,0,1],[41.963213,25.551956,93.3,9429,-0.74,0.45,416.9,0,1],[41.963186,25.551986,90.5,9474,-0.62,0.54,412.5,0,1],[41.963178,25.551996,88.9,9735,-0.49,0.61,408.6,0,1],[41.963161,25.552016,87.4,9019,-0.41,0.64,404.6,0,1],[41.963145,25.552036,84.0,9025,-0.19,0.79,400.6,0,0],[41.96313,25.552056,83.1,9126,-0.01,0.63,397.6,0,0],[41.963108,25.552086,80.0,9707,0.15,0.66,395.4,0,0],[41.9631,25.552095,78.6,9797,0.4,0.64,395.1,0,0],[41.963078,25.552123,76.3,9566,0.44,0.63,393.3,0,0],[41.963071,25.552131,73.4,10369,0.5,0.57,393.6,0,0],[41.963058,25.552148,72.3,10863,0.73,0.59,392.8,0,0],[41.963036,25.552171,70.6,10036,0.79,0.6,392.2,0,0],[41.963028,25.552178,67.5,9819,0.68,0.52,390.3,0,0],[41.963015,25.552191,65.9,9808,0.88,0.41,384.9,0,0],[41.962993,25.552206,65.1,9490,0.85,0.31,379.2,0,0],[41.962978,25.552216,63.1,9474,0.68,0.33,375.7,0,0],[41.96297,25.552221,63.0,9469,0.75,0.23,372.6,0,0],[41.962956,25.552226,62.0,9063,0.72,0.28,369.2,0,0],[41.962941,25.552233,61.1,8917,0.83,0.44,368.1,0,0],[41.962926,25.552238,60.0,8757,0.89,0.47,369.3,0,0],[41.962903,25.552241,57.3,8528,0.92,0.38,369.8,0,0],[41.962896,25.552243,57.5,8628,0.83,0.16,370.7,1,0],[41.962883,25.55224,57.4,8634,0.85,0.06,376.3,0,0],[41.962868,25.552238,57.0,8568,0.53,0.06,386.6,0,0],[41.962855,25.552235,56.8,8176,0.38,0.07,403.4,0,0],[41.962841,25.55223,56.7,7904,0.28,0.18,419.8,0,0],[41.962826,25.552226,56.1,8314,0.04,0.39,427.8,0,0],[41.962813,25.55222,54.8,8163,-0.05,0.43,429.1,0,0],[41.9628,25.552216,52.4,8169,-0.19,0.42,420.4,0,0],[41.962786,25.552211,52.2,9399,-0.3,0.34,407.9,0,1],[41.962768,25.552205,51.0,9344,-0.46,0.29,393.1,0,1],[41.962761,25.552203,49.5,9505,-0.52,0.3,383.9,0,1],[41.962748,25.552201,49.0,9205,-0.54,0.17,377.0,0,1],[41.962736,25.5522,47.7,9073,-0.59,0.18,371.5,0,1],[41.962725,25.5522,47.6,9042,-0.57,0.1,366.9,0,1],[41.962706,25.552203,47.0,9095,-0.59,0.13,362.6,0,1],[41.9627,25.552205,46.5,8720,-0.52,0.05,360.4,0,1],[41.96269,25.552208,46.1,8964,-0.6,0.07,359.5,0,1],[41.962678,25.552213,46.4,8581,-0.6,-0.01,362.7,0,1],[41.962668,25.55222,45.7,8612,-0.64,-0.11,370.2,0,1],[41.962656,25.552226,46.1,8731,-0.62,-0.17,379.7,0,1],[41.962648,25.552235,47.5,8727,-0.74,-0.2,390.9,0,1],[41.962638,25.552243,47.4,8857,-0.66,-0.09,406.7,0,1],[41.96263,25.552255,48.1,8846,-0.65,-0.13,421.6,0,1],[41.962621,25.552265,48.4,8911,-0.65,-0.18,435.0,0,1],[41.96261,25.552285,48.7,9066,-0.63,-0.2,451.5,0,1],[41.962606,25.552291,49.9,9107,-0.53,-0.33,466.0,0,1],[41.9626,25.552305,50.4,9310,-0.5,-0.28,476.2,0,1],[41.962595,25.55232,52.1,9348,-0.43,-0.22,485.1,0,1],[41.96259,25.552335,52.8,9592,-0.33,-0.08,491.4,0,1],[41.962581,25.552358,52.6,9341,-0.29,-0.02,496.0,0,1],[41.96258,25.552366,52.9,7982,-0.23,-0.01,496.9,0,1],[41.962575,25.552383,52.9,7327,-0.26,0.06,489.7,0,1],[41.96257,25.5524,52.6,7673,-0.31,0.09,477.9,0,1],[41.962566,25.552416,52.2,7686,-0.35,0.11,460.0,0,1],[41.962563,25.552435,51.9,7576,-0.39,0.1,438.4,0,1],[41.96256,25.552451,51.4,7635,-0.45,0.09,420.6,0,1],[41.962558,25.552468,51.1,7528,-0.48,0.09,406.2,0,1],[41.962556,25.552485,50.9,7630,-0.49,0.05,396.0,0,1],[41.962555,25.552501,50.4,7763,-0.5,0.01,390.1,0,1],[41.962555,25.552518,50.5,7477,-0.49,-0.02,386.1,0,1],[41.962556,25.552535,50.7,7561,-0.53,0.02,385.2,0,1],[41.962556,25.552553,50.5,7475,-0.51,0.06,386.6,0,1],[41.962558,25.55257,50.2,7629,-0.52,-0.03,390.7,0,1],[41.962561,25.552586,50.0,7485,-0.47,-0.02,396.0,0,1],[41.962563,25.552601,50.7,7467,-0.57,-0.03,400.3,0,1],[41.962568,25.552618,50.3,7570,-0.48,0.01,404.4,0,1],[41.962575,25.552641,50.2,7511,-0.52,0.03,406.7,0,1],[41.962576,25.55265,50.5,7539,-0.54,-0.03,408.1,0,1],[41.962585,25.552671,49.9,7667,-0.63,0.0,409.5,0,1],[41.962588,25.552678,50.4,7661,-0.53,-0.05,411.7,0,1],[41.962596,25.552693,50.4,7569,-0.56,-0.06,414.8,0,1],[41.962603,25.552706,50.4,7565,-0.53,-0.04,418.8,0,1],[41.962613,25.552718,51.0,7649,-0.52,-0.06,423.2,0,1],[41.962621,25.552731,50.8,7817,-0.5,-0.01,426.8,0,1],[41.962631,25.552743,51.0,7730,-0.61,-0.03,430.4,0,1],[41.96264,25.552753,51.0,7835,-0.59,-0.04,434.8,0,1],[41.962651,25.552765,51.1,7839,-0.65,-0.1,438.4,0,1],[41.962661,25.552773,51.4,7895,-0.57,-0.09,443.4,0,1],[41.962678,25.552785,52.0,7922,-0.53,-0.12,451.0,0,1],[41.962685,25.55279,52.0,7822,-0.42,-0.1,458.6,0,1],[41.962703,25.552798,52.6,7887,-0.46,-0.14,468.1,0,1],[41.96271,25.552801,53.0,7980,-0.38,-0.13,475.6,0,1],[41.962721,25.552806,53.4,7968,-0.42,-0.13,482.8,0,1],[41.962735,25.552811,53.9,8047,-0.48,-0.09,489.3,0,1],[41.962748,25.552816,54.3,8135,-0.44,-0.01,494.5,0,1],[41.962761,25.55282,54.2,8107,-0.4,0.04,498.9,0,1],[41.962775,25.552821,53.9,7670,-0.34,0.04,501.2,0,1],[41.962796,25.552825,53.8,8035,-0.29,0.03,495.3,0,1],[41.96281,25.552825,53.7,7893,-0.19,0.03,481.6,0,0],[41.962823,25.552826,53.5,7833,-0.16,0.06,463.4,0,0],[41.96283,25.552826,53.4,7894,-0.12,0.09,445.2,0,0],[41.962843,25.552826,53.0,7751,-0.11,0.12,427.8,0,0],[41.962856,25.552826,52.4,8843,-0.1,0.1,412.4,0,0],[41.96287,25.552826,52.0,9339,-0.09,0.06,400.5,0,0],[41.962883,25.552826,51.8,9276,-0.09,0.07,390.5,0,0],[41.962895,25.552826,51.7,9232,-0.07,0.04,379.1,0,0],[41.962908,25.552825,51.2,9313,-0.05,0.04,367.7,0,0],[41.962921,25.552825,51.3,9066,-0.05,0.02,359.0,0,0],[41.96294,25.552823,51.2,9247,-0.07,0.07,350.1,0,0],[41.962946,25.552823,50.9,9198,-0.05,0.04,345.1,0,0],[41.96296,25.552821,50.5,9236,-0.05,-0.03,341.7,0,0],[41.962971,25.552821,50.7,9369,-0.05,-0.06,339.8,0,0],[41.962991,25.55282,51.1,9085,-0.07,-0.04,338.6,0,0],[41.962998,25.552818,51.1,9220,-0.03,-0.03,338.9,0,0],[41.963016,25.552816,51.1,9182,-0.05,-0.02,340.9,0,0],[41.963023,25.552816,51.4,9236,-0.07,-0.02,344.1,0,0],[41.963036,25.552815,51.2,8916,-0.1,-0.01,347.6,0,0],[41.963048,25.552813,51.2,8528,-0.11,0.04,349.8,0,0],[41.963061,25.552811,51.4,7184,-0.18,0.07,346.9,0,0],[41.963075,25.55281,50.7,7624,-0.18,0.09,342.4,0,0],[41.963086,25.552808,50.4,7512,-0.2,0.01,334.6,0,0],[41.9631,25.552805,50.4,7373,-0.24,0.05,325.6,0,1],[41.963118,25.552801,50.5,7350,-0.26,0.07,319.5,0,1],[41.963125,25.5528,49.8,7508,-0.22,0.07,316.4,0,1],[41.963136,25.552796,49.6,7334,-0.27,0.05,314.0,0,1],[41.963155,25.55279,49.7,7369,-0.31,0.07,312.1,0,1],[41.963166,25.552785,49.2,7314,-0.31,0.09,310.2,0,1],[41.963173,25.552781,48.8,7241,-0.35,0.12,308.5,0,1],[41.963183,25.552776,48.7,7267,-0.43,0.09,307.1,0,1],[41.963195,25.55277,47.8,8769,-0.39,0.09,307.0,0,1],[41.963206,25.552761,47.7,8748,-0.4,0.1,306.7,0,1],[41.963216,25.552755,47.6,8461,-0.42,0.12,306.7,0,1],[41.963231,25.552741,46.6,8613,-0.45,0.15,304.7,0,1],[41.963236,25.552736,46.3,8610,-0.46,0.12,302.1,0,1],[41.963245,25.552726,45.9,8584,-0.5,0.1,299.1,0,1],[41.963253,25.552716,45.2,8604,-0.5,0.05,296.6,0,1],[41.963261,25.552705,45.1,8832,-0.64,0.0,295.5,0,1],[41.963273,25.552688,45.3,8497,-0.6,0.0,295.7,0,1],[41.963276,25.552681,45.1,8633,-0.69,0.08,297.9,0,1],[41.963281,25.552668,45.0,8492,-0.69,0.08,302.4,0,1],[41.963288,25.552648,44.3,8556,-0.7,0.08,307.9,0,1],[41.96329,25.55264,44.1,8382,-0.55,0.1,312.2,0,1],[41.963293,25.552618,44.0,7988,-0.62,0.04,316.6,0,1],[41.963295,25.552611,43.1,8795,-0.59,0.07,320.6,0,1],[41.963295,25.552596,43.6,8234,-0.58,0.0,327.4,0,1],[41.963295,25.552581,43.2,8460,-0.56,0.05,337.2,0,1],[41.963293,25.552568,43.0,8240,-0.63,0.03,349.2,0,1],[41.96329,25.552546,43.0,8393,-0.62,0.0,370.1,0,1],[41.963288,25.55254,42.8,8297,-0.63,-0.13,387.2,0,1],[41.963285,25.552526,42.9,8507,-0.62,-0.2,402.6,0,1],[41.963278,25.552515,44.3,8200,-0.63,-0.31,420.1,0,1],[41.963273,25.552503,44.8,8344,-0.48,-0.23,435.3,0,1],[41.963261,25.552485,46.1,8167,-0.39,-0.23,448.5,0,1],[41.963258,25.55248,46.6,8342,-0.22,-0.17,458.6,0,1],[41.963246,25.552463,47.1,8405,-0.17,-0.22,469.0,0,0],[41.963241,25.552456,47.8,8703,-0.03,-0.3,476.8,0,0],[41.963233,25.552446,48.8,8768,0.06,-0.35,484.7,0,0],[41.963225,25.552435,50.2,8969,0.23,-0.3,491.3,1,0],[41.963215,25.552423,51.4,9505,0.37,-0.16,495.4,1,0],[41.963206,25.552411,51.9,9950,0.49,0.04,499.2,1,0],[41.963198,25.552398,51.8,9397,0.56,0.22,498.8,0,0],[41.963191,25.552383,50.9,8984,0.65,0.43,492.3,0,0],[41.963183,25.55237,49.5,9070,0.59,0.44,476.5,0,0],[41.963178,25.552355,47.1,8896,0.58,0.41,454.1,0,0],[41.963173,25.55234,47.0,8793,0.57,0.23,431.2,0,0],[41.963168,25.552316,45.9,8841,0.5,0.27,401.4,0,0],[41.963166,25.55231,45.5,8418,0.57,0.16,385.3,0,0],[41.963165,25.552295,44.1,8216,0.57,0.12,374.8,0,0],[41.963165,25.552278,44.7,8182,0.55,0.1,368.5,1,0],[41.963163,25.552265,44.7,8340,0.58,0.11,368.2,0,0],[41.963165,25.552241,43.5,8251,0.69,0.01,372.9,0,0],[41.963166,25.552235,43.4,8557,0.56,-0.11,382.1,0,0],[41.963168,25.55222,44.5,8486,0.67,-0.24,397.8,1,0],[41.963171,25.552206,44.6,9036,0.67,-0.15,414.3,1,0],[41.963176,25.552193,45.9,8936,0.7,-0.28,434.8,1,0],[41.963183,25.55218,46.0,9498,0.63,-0.23,454.4,1,0],[41.96319,25.552166,48.2,9876,0.68,-0.39,467.1,1,0],[41.963196,25.552155,49.0,10407,0.68,-0.45,476.2,1,0],[41.963205,25.552143,50.8,10940,0.73,-0.58,480.7,1,0],[41.963215,25.552131,52.9,10966,0.68,-0.64,482.6,1,0],[41.963225,25.55212,55.1,11043,0.64,-0.68,483.7,1,0],[41.963235,25.55211,57.5,11033,0.47,-0.67,485.1,1,0],[41.963246,25.5521,60.0,11039,0.36,-0.68,487.3,1,0],[41.96326,25.55209,62.1,11607,0.2,-0.48,490.7,1,0],[41.963273,25.55208,64.6,11853,0.09,-0.26,494.5,0,0],[41.963286,25.55207,64.0,11019,0.07,0.0,498.2,0,0],[41.963308,25.552055,63.8,11562,0.08,0.2,497.0,0,0],[41.963315,25.55205,63.5,11299,0.06,0.24,486.6,0,0],[41.96333,25.55204,61.8,11129,0.13,0.31,472.4,0,0],[41.963343,25.55203,61.2,10720,0.16,0.26,449.6,0,0],[41.963365,25.552015,60.1,9815,0.2,0.32,422.6,0,0],[41.963371,25.552011,58.9,10073,0.36,0.4,402.3,0,0],[41.963391,25.551998,57.7,10339,0.48,0.48,381.8,0,0],[41.963398,25.551995,55.7,9980,0.43,0.47,370.0,0,0],[41.963411,25.551988,53.7,10204,0.59,0.45,359.8,0,0],[41.963431,25.55198,52.6,11325,0.57,0.31,348.5,0,0],[41.963443,25.551976,50.9,11261,0.51,0.31,341.8,0,0],[41.96345,25.551975,50.4,11055,0.52,0.21,337.2,0,0],[41.963468,25.551971,49.3,10804,0.61,0.18,331.8,0,0],[41.963475,25.551971,48.6,10659,0.57,0.19,328.4,0,0],[41.963486,25.551971,48.4,10685,0.61,0.16,325.7,0,0],[41.9635,25.551975,47.2,10216,0.64,0.19,324.3,0,0],[41.963511,25.551978,46.8,10097,0.69,0.22,321.7,0,0],[41.963521,25.551983,46.3,10072,0.61,0.25,320.7,0,0],[41.963531,25.551988,44.8,10107,0.68,0.27,321.5,0,0],[41.963541,25.551995,44.1,9896,0.63,0.18,323.4,0,0],[41.963556,25.552008,43.3,9914,0.56,0.26,323.6,0,0],[41.96356,25.552011,42.8,9652,0.51,0.32,320.9,0,0],[41.963571,25.552028,41.3,9495,0.56,0.41,315.3,0,0],[41.963575,25.552033,39.8,9293,0.46,0.37,308.3,0,0],[41.96358,25.552045,38.4,9426,0.51,0.28,297.3,0,0],[41.963585,25.552056,37.3,9193,0.53,0.21,289.9,0,0],[41.963588,25.552068,36.8,8960,0.52,0.06,289.2,0,0],[41.96359,25.55208,36.1,8660,0.56,-0.02,295.2,0,0],[41.963591,25.552091,36.6,8727,0.53,-0.11,308.6,1,0],[41.963593,25.552105,36.9,8588,0.57,-0.06,325.4,1,0],[41.963591,25.552116,37.2,8578,0.58,-0.13,348.2,1,0],[41.96359,25.55213,37.2,8543,0.55,-0.15,371.7,0,0],[41.963586,25.552141,38.2,8670,0.52,-0.26,390.2,1,0],[41.963583,25.552153,38.7,8924,0.5,-0.27,410.2,1,0],[41.963578,25.552163,39.8,9095,0.43,-0.34,426.9,1,0],[41.963573,25.552175,40.9,9337,0.38,-0.35,438.5,1,0],[41.963566,25.552185,42.2,9414,0.32,-0.49,449.8,1,0],[41.96356,25.552196,43.4,9704,0.21,-0.43,459.3,1,0],[41.963551,25.552206,46.6,10036,0.15,-0.32,465.8,1,0],[41.963545,25.552216,47.3,10473,0.07,-0.02,472.5,0,0],[41.963531,25.552233,47.3,10380,-0.03,0.06,477.6,0,0],[41.963526,25.55224,46.7,9815,-0.07,0.08,479.7,0,0],[41.963518,25.55225,46.6,10231,-0.14,0.09,473.4,0,0],[41.96351,25.552261,46.3,10033,-0.17,0.09,458.7,0,0],[41.963498,25.552278,45.6,9990,-0.21,0.13,439.5,0,1],[41.963495,25.552285,45.5,9905,-0.25,0.22,413.1,0,1],[41.963483,25.552301,44.8,9689,-0.26,0.24,386.2,0,1],[41.96348,25.552308,43.2,9481,-0.26,0.22,368.3,0,1],[41.963473,25.55232,42.9,9257,-0.24,0.15,351.9,0,1],[41.963465,25.552338,42.4,9250,-0.23,0.16,339.7,0,1],[41.963461,25.552345,41.5,9139,-0.22,0.12,331.7,0,1],[41.963458,25.552356,41.1,9168,-0.27,0.08,323.6,0,1],[41.963456,25.552362,41.1,9168,-0.25,0.08,323.6,0,1],[41.963453,25.552368,40.6,8990,-0.31,0.1,318.4,0,1],[41.96345,25.552381,40.2,8856,-0.34,0.06,316.5,0,1],[41.963445,25.552401,40.0,9074,-0.41,0.11,316.8,0,1],[41.963443,25.552408,39.9,8810,-0.42,0.14,317.6,0,1],[41.963441,25.55242,38.9,8554,-0.43,0.14,319.6,0,1],[41.96344,25.552433,38.4,8924,-0.44,0.06,320.3,0,1],[41.96344,25.552453,38.3,8619,-0.42,0.04,320.2,0,1],[41.963441,25.552466,38.2,8594,-0.37,0.06,319.4,0,1],[41.963443,25.552473,37.9,8568,-0.38,0.13,317.6,0,1],[41.963445,25.552485,37.6,8385,-0.37,0.12,315.3,0,1],[41.963446,25.552498,36.7,8286,-0.36,0.12,313.8,0,1],[41.96345,25.55251,36.5,8361,-0.37,0.09,312.1,0,1],[41.963456,25.552525,36.2,8364,-0.38,0.09,311.5,0,1],[41.963458,25.552531,35.7,8278,-0.37,0.06,311.1,0,1],[41.963463,25.552541,35.5,8182,-0.4,0.05,311.2,0,1],[41.96347,25.55255,35.5,8086,-0.37,0.04,311.2,0,1],[41.963476,25.552558,35.1,8086,-0.34,0.04,309.8,0,1],[41.963483,25.552566,35.0,7963,-0.3,0.03,306.9,0,1],[41.96349,25.552573,35.0,8007,-0.26,0.0,305.0,0,1],[41.963496,25.55258,34.7,7772,-0.24,-0.01,303.2,0,1],[41.963505,25.552585,34.9,7816,-0.26,-0.03,302.6,0,1],[41.963513,25.55259,35.0,7929,-0.27,-0.01,305.4,0,1],[41.96352,25.552595,34.9,7817,-0.26,0.02,310.5,0,1],[41.963528,25.5526,34.9,7924,-0.25,-0.03,318.3,0,1],[41.963536,25.552603,34.7,7859,-0.25,-0.03,326.8,0,1],[41.963545,25.552605,35.1,7861,-0.22,-0.11,333.9,0,1],[41.963555,25.552606,35.1,7944,-0.21,-0.06,341.6,0,1],[41.963563,25.552608,35.8,7732,-0.19,-0.09,347.7,0,0],[41.963571,25.55261,35.7,7896,-0.17,-0.04,352.3,0,0],[41.963581,25.55261,36.0,7914,-0.15,-0.06,356.9,0,0],[41.96359,25.55261,36.1,7892,-0.17,-0.06,360.9,0,0],[41.963603,25.55261,36.3,7913,-0.13,-0.06,363.5,0,0],[41.963608,25.55261,36.6,7976,-0.13,-0.06,365.4,0,0],[41.963616,25.552608,36.7,7995,-0.13,-0.06,366.6,0,0],[41.96363,25.552606,36.9,8042,-0.12,-0.06,368.2,0,0],[41.963635,25.552605,37.2,8058,-0.1,-0.1,369.4,0,0],[41.963645,25.552603,37.3,8166,-0.1,-0.1,371.1,0,0],[41.963653,25.552601,37.9,8227,-0.09,-0.18,374.0,0,0],[41.963663,25.5526,38.2,8325,-0.08,-0.15,379.4,0,0],[41.963676,25.552595,39.1,8441,-0.05,-0.18,386.9,0,0],[41.963681,25.552595,39.4,8515,-0.03,-0.15,395.6,0,0],[41.963695,25.55259,40.0,8729,-0.02,-0.18,410.5,0,0],[41.9637,25.552588,40.6,8844,0.03,-0.33,422.8,0,0],[41.96371,25.552585,41.3,8956,0.09,-0.51,435.2,0,0],[41.96372,25.552583,43.4,9242,0.1,-0.58,449.7,0,0],[41.96373,25.55258,45.9,9808,0.16,-0.61,463.2,1,0],[41.963746,25.552575,47.4,10530,0.23,-0.68,472.7,1,0],[41.963758,25.552573,49.8,11580,0.29,-0.93,477.1,1,0],[41.963765,25.552571,53.0,11721,0.29,-0.98,478.6,1,0],[41.963776,25.55257,57.2,12330,0.28,-0.81,479.2,1,0],[41.96379,25.552568,60.1,13419,0.24,-0.55,479.7,1,0],[41.963811,25.552566,61.5,13556,0.18,-0.46,482.0,1,0],[41.963828,25.552566,62.9,12698,0.15,-0.57,486.0,1,0],[41.963835,25.552566,64.9,11686,0.08,-0.77,486.1,0,0],[41.96386,25.552565,67.5,12618,0.05,-0.73,485.3,0,0],[41.963868,25.552565,71.0,13152,0.02,-0.67,486.3,0,0],[41.963885,25.552565,72.5,13189,-0.01,-0.47,488.8,0,0],[41.963911,25.552563,74.5,13658,-0.1,-0.51,492.9,0,0],[41.963921,25.552563,75.9,13729,-0.16,-0.51,500.8,0,0],[41.96394,25.552563,77.8,11661,-0.2,-0.58,508.4,0,0],[41.963958,25.552561,79.8,11904,-0.29,-0.57,509.1,0,1],[41.963978,25.552561,82.0,12355,-0.34,-0.6,509.8,0,1],[41.963998,25.55256,83.8,12562,-0.47,-0.67,512.4,0,1],[41.96402,25.552558,86.1,12897,-0.49,-0.61,514.7,0,1],[41.96404,25.552555,89.0,13321,-0.45,-0.35,518.9,0,1],[41.964061,25.552551,90.2,13446,-0.38,0.18,526.5,0,1],[41.964095,25.552546,89.7,12634,-0.32,0.52,531.0,0,1],[41.964118,25.552543,86.1,12376,-0.23,0.74,527.0,0,1],[41.964128,25.55254,83.6,11937,-0.14,0.62,515.9,0,0],[41.96416,25.552533,80.8,10913,-0.17,0.63,495.2,0,0],[41.96418,25.55253,79.5,11088,-0.24,0.59,470.0,0,1],[41.9642,25.552525,76.9,10674,-0.26,0.71,442.3,0,1],[41.96421,25.552523,74.5,10084,-0.29,0.71,421.7,0,1],[41.964228,25.552518,71.9,10028,-0.43,0.68,405.6,0,1],[41.964246,25.552513,69.3,9693,-0.47,0.72,391.7,0,1],[41.964263,25.552506,67.2,9616,-0.55,0.72,380.6,0,1],[41.96428,25.552501,64.2,10281,-0.63,0.83,372.0,0,1],[41.964295,25.552493,61.6,10787,-0.62,0.73,363.9,0,1],[41.96431,25.552486,58.3,10544,-0.62,0.72,356.1,0,1],[41.964323,25.552478,57.6,10204,-0.66,0.64,349.7,0,1],[41.964341,25.552463,55.1,9868,-0.6,0.63,341.4,0,1],[41.964348,25.552458,52.6,10984,-0.59,0.53,336.0,0,1],[41.964358,25.552448,50.8,11231,-0.64,0.36,331.4,0,1],[41.964368,25.552436,49.4,10857,-0.73,0.41,329.1,0,1],[41.964378,25.552425,48.7,10653,-0.64,0.37,326.8,0,1],[41.964385,25.552413,46.3,10799,-0.65,0.27,324.6,0,1],[41.964393,25.5524,46.5,10760,-0.78,0.18,325.7,0,1],[41.964401,25.55238,47.0,10785,-0.71,0.1,330.7,0,1],[41.964403,25.552373,45.5,11357,-0.6,0.2,336.5,0,1],[41.964408,25.552358,45.6,12197,-0.66,0.21,354.7,0,1],[41.964411,25.552336,45.0,10252,-0.63,0.29,381.2,0,1],[41.964413,25.55233,43.4,9663,-0.49,0.33,397.5,0,1],[41.964413,25.552315,42.4,9883,-0.58,0.34,404.9,0,1],[41.964413,25.5523,41.4,9783,-0.61,0.36,405.2,0,1],[41.964413,25.552286,39.7,9573,-0.67,0.24,399.3,0,1],[41.96441,25.552273,38.5,10414,-0.73,0.07,388.4,0,1],[41.964406,25.552261,41.5,11378,-0.77,-0.03,388.3,0,1],[41.964403,25.55225,41.6,12038,-0.7,-0.02,400.3,0,1],[41.964395,25.552231,41.5,9696,-0.68,-0.09,422.8,0,1],[41.964386,25.552221,41.6,11511,-0.67,-0.32,436.8,0,1],[41.96438,25.552211,42.5,11940,-0.68,-0.33,450.8,0,1],[41.964375,25.552206,45.3,12327,-0.68,-0.37,462.3,0,1],[41.964366,25.5522,44.7,12570,-0.72,-0.36,474.2,0,1],[41.964356,25.552191,46.0,12389,-0.72,-0.51,482.0,0,1],[41.964345,25.552186,48.2,13815,-0.71,-0.5,492.9,0,1],[41.964335,25.552181,50.0,13540,-0.66,-0.33,506.1,0,1],[41.964323,25.552176,51.2,14071,-0.72,-0.32,514.0,0,1],[41.96431,25.552173,51.6,11949,-0.75,-0.49,519.5,0,1],[41.964296,25.552171,53.3,14087,-0.74,-0.67,518.5,0,1],[41.964283,25.55217,56.3,13596,-0.76,-0.59,517.3,0,1],[41.96427,25.552171,58.6,13692,-0.82,-0.45,515.5,0,1],[41.964255,25.552173,59.5,14478,-0.65,-0.34,515.1,0,1],[41.96424,25.552175,61.0,13664,-0.79,-0.49,517.1,0,1],[41.964225,25.55218,62.1,12815,-0.69,-0.51,522.8,0,1],[41.964203,25.552186,66.1,13303,-0.75,-0.65,525.0,0,1],[41.964195,25.55219,67.8,12897,-0.71,-0.65,526.2,0,1],[41.96417,25.5522,70.4,13556,-0.83,-0.66,526.8,0,1],[41.964161,25.552205,72.9,13708,-0.58,-0.56,526.2,0,1],[41.964145,25.552215,74.7,13963,-0.6,-0.56,529.4,0,1],[41.964128,25.552225,76.3,13318,-0.44,-0.59,535.5,0,1],[41.96411,25.552235,78.8,11801,-0.34,-0.64,538.3,0,1],[41.964093,25.552246,80.9,12045,-0.21,-0.46,539.4,0,1],[41.964075,25.552258,83.0,12602,-0.14,-0.12,542.1,0,0],[41.964056,25.55227,83.6,11855,-0.07,0.16,544.3,0,0],[41.964038,25.552283,80.3,11242,0.05,0.46,543.9,0,0],[41.964018,25.552296,79.5,11043,0.19,0.6,537.5,0,0],[41.963991,25.552313,76.9,9718,0.33,0.78,522.5,0,0],[41.963983,25.55232,73.8,9647,0.44,0.77,502.7,0,0],[41.963966,25.55233,71.1,9351,0.48,0.73,474.4,0,0],[41.96395,25.55234,68.6,9910,0.58,0.59,446.6,0,0],[41.963933,25.552348,66.0,10608,0.74,0.68,428.4,0,0],[41.963918,25.552355,64.7,10832,0.7,0.62,411.8,0,0],[41.963901,25.55236,60.4,10699,0.77,0.69,399.3,0,0],[41.963886,25.552365,59.1,10474,0.87,0.45,390.0,0,0],[41.963865,25.552366,57.1,10395,0.8,0.45,379.8,0,0],[41.963858,25.552366,56.2,10082,0.63,0.41,371.8,0,0],[41.963843,25.552366,54.2,10954,0.73,0.4,364.5,0,0],[41.96383,25.552363,52.7,11331,0.65,0.31,356.9,0,0],[41.963816,25.552361,51.9,11325,0.61,0.39,350.5,0,0],[41.963803,25.552356,50.8,11115,0.71,0.42,345.2,0,0],[41.963791,25.552351,48.5,10964,0.7,0.45,339.8,0,0],[41.96378,25.552345,47.4,10735,0.57,0.35,334.6,0,0],[41.96377,25.552336,46.0,10114,0.64,0.29,330.4,0,0],[41.96376,25.552326,44.7,9682,0.61,0.37,325.7,0,0],[41.963751,25.552316,44.2,9373,0.59,0.32,321.7,0,0],[41.963743,25.552306,42.0,9652,0.63,0.4,318.1,0,0],[41.963738,25.552295,41.7,9996,0.64,0.19,317.0,0,0],[41.963733,25.552283,40.4,9242,0.63,0.04,320.0,0,0],[41.963726,25.552265,40.4,10369,0.59,-0.07,326.5,0,0],[41.963723,25.552253,41.2,10555,0.63,-0.12,338.3,1,0],[41.963721,25.552246,41.1,11333,0.62,-0.19,360.5,0,0],[41.96372,25.552225,41.6,10764,0.7,-0.25,386.2,1,0],[41.963718,25.552218,43.1,11764,0.73,-0.39,410.2,1,0],[41.96372,25.552203,43.7,11489,0.8,-0.46,439.0,1,0],[41.963721,25.552188,46.6,12847,0.72,-0.58,459.9,1,0],[41.963723,25.552175,48.8,12573,0.88,-0.71,480.4,1,0],[41.963728,25.552158,50.7,12424,0.79,-0.61,497.5,1,0],[41.963733,25.552143,54.2,13969,0.67,-0.54,509.7,1,0],[41.963738,25.552128,54.4,11441,0.63,-0.39,521.4,1,0],[41.96375,25.552105,55.5,11730,0.54,-0.5,524.7,1,0],[41.963756,25.55209,57.2,11380,0.33,-0.73,520.1,1,0],[41.963761,25.552081,59.6,10764,0.32,-0.71,513.6,1,0],[41.96377,25.552066,63.2,11400,0.26,-0.52,506.3,1,0],[41.96378,25.55205,64.5,12626,0.2,-0.09,501.4,1,0],[41.963795,25.552026,64.9,10893,0.21,0.07,504.4,1,0],[41.9638,25.552018,63.9,11607,0.21,0.14,507.2,0,0],[41.963811,25.552001,63.7,11367,0.25,0.07,502.6,0,0],[41.963821,25.551985,63.3,11297,0.34,0.06,488.6,0,0],[41.963833,25.55197,63.1,11424,0.4,0.05,466.4,0,0],[41.963845,25.551955,63.0,11244,0.45,0.08,443.6,0,0],[41.963855,25.55194,62.7,11185,0.54,0.08,421.1,0,0],[41.963866,25.551926,62.1,11240,0.58,0.11,406.8,0,0],[41.96388,25.551913,62.0,11076,0.63,0.15,398.3,0,0],[41.963891,25.5519,61.4,11051,0.63,0.19,390.8,0,0],[41.963905,25.55189,60.4,11072,0.83,0.2,382.1,0,0],[41.963918,25.551878,59.9,10940,0.73,0.14,373.8,0,0],[41.963931,25.55187,59.2,10875,0.88,0.18,363.3,0,0],[41.963945,25.551861,58.8,10913,0.85,0.14,353.4,0,0],[41.963966,25.551853,57.9,11119,0.81,0.11,348.4,0,0],[41.963973,25.55185,57.6,10636,0.68,0.04,346.2,0,0],[41.963995,25.551845,57.5,10766,0.8,0.03,347.8,0,0],[41.964008,25.551843,57.4,10353,0.72,0.04,352.8,0,0],[41.964016,25.551843,57.2,10524,0.74,-0.02,359.1,0,0],[41.96403,25.551843,57.0,10617,0.95,-0.13,366.5,0,0],[41.964045,25.551845,57.5,10200,0.93,-0.28,372.6,1,0],[41.964058,25.551848,58.5,10384,0.82,-0.29,380.5,1,0],[41.964071,25.551851,59.9,10851,0.83,-0.36,390.6,1,0],[41.964093,25.551861,60.5,11221,0.8,-0.45,403.8,1,0],[41.964106,25.55187,62.3,11718,0.73,-0.41,418.3,1,0],[41.964113,25.551873,64.6,12200,0.64,-0.23,437.9,1,0],[41.964128,25.551883,64.4,11677,0.65,0.04,456.6,0,0],[41.964141,25.551893,64.2,11047,0.49,0.18,471.6,0,0],[41.964163,25.551911,63.7,11189,0.35,0.33,471.8,0,0],[41.964168,25.551916,62.4,11156,0.06,0.44,461.9,0,0],[41.964181,25.55193,60.6,10838,-0.2,0.6,441.0,0,0],[41.964195,25.551941,58.9,10427,-0.34,0.57,411.9,0,1],[41.964206,25.551953,56.0,10198,-0.58,0.63,388.4,0,1],[41.964218,25.551965,55.3,10484,-0.65,0.44,367.6,0,1],[41.964236,25.551976,53.0,9942,-0.7,0.44,356.4,0,1],[41.964243,25.55198,52.9,9580,-0.64,0.26,349.4,0,1],[41.964261,25.55199,51.4,9699,-0.73,0.17,342.2,0,1],[41.964268,25.551991,51.0,9873,-0.59,0.11,339.6,0,1],[41.964281,25.551995,51.0,9894,-0.7,0.28,341.2,0,1],[41.964293,25.551996,50.2,9321,-0.69,0.37,348.6,0,1],[41.964313,25.551998,48.0,8778,-0.75,0.43,360.2,0,1],[41.964318,25.551996,47.0,8431,-0.66,0.36,368.0,0,1],[41.96433,25.551993,45.6,8277,-0.69,0.45,371.4,0,1],[41.964341,25.55199,44.1,8085,-0.71,0.54,367.8,0,1],[41.964356,25.551981,42.1,7806,-0.64,0.48,356.7,0,1],[41.964361,25.551978,39.8,7084,-0.52,0.25,341.2,0,1],[41.96437,25.55197,39.5,7669,-0.64,0.11,332.2,0,1],[41.964381,25.551958,40.3,7696,-0.64,-0.01,333.1,0,1],[41.964385,25.551953,39.4,7992,-0.54,-0.07,341.9,0,1],[41.964391,25.551943,39.8,7761,-0.61,-0.22,360.7,0,1],[41.964396,25.551931,41.0,7995,-0.64,-0.05,381.8,0,1],[41.964401,25.55192,41.7,7526,-0.57,0.06,407.8,0,1],[41.964406,25.551906,40.2,8382,-0.56,0.0,427.8,0,1],[41.964408,25.551893,42.2,10708,-0.58,-0.24,434.4,0,1],[41.96441,25.55188,44.8,11271,-0.61,-0.35,437.6,0,1],[41.964411,25.551866,45.9,10903,-0.59,-0.33,440.5,0,1],[41.964413,25.55185,47.0,12682,-0.64,-0.38,441.4,0,1],[41.964413,25.551835,48.2,13410,-0.71,-0.24,445.6,0,1],[41.964411,25.55182,49.8,13593,-0.76,-0.09,457.3,0,1],[41.96441,25.551803,49.5,11290,-0.77,-0.04,468.2,0,1],[41.964406,25.551786,49.1,12427,-0.93,-0.19,472.1,0,1],[41.964403,25.551771,51.3,13149,-0.83,-0.31,474.0,0,1],[41.964396,25.551756,52.6,12917,-0.77,-0.33,477.7,0,1],[41.964388,25.551733,53.5,14130,-0.77,-0.27,482.3,0,1],[41.96438,25.551718,54.7,12315,-1.01,-0.38,488.3,0,1],[41.964375,25.551711,55.4,12219,-0.85,-0.36,497.0,0,1],[41.964366,25.551698,59.5,12185,-1.0,-0.4,503.1,0,1],[41.964356,25.551685,60.4,12746,-1.08,-0.43,506.9,0,1],[41.964338,25.551666,61.6,13510,-1.1,-0.46,510.5,0,1],[41.964333,25.551661,64.0,13739,-0.88,-0.39,511.7,0,1],[41.96432,25.55165,65.2,13455,-0.96,-0.35,518.4,0,1],[41.964305,25.55164,65.7,12096,-1.06,-0.37,524.3,0,1],[41.96429,25.551631,67.8,10452,-1.08,-0.45,524.7,0,1],[41.964275,25.551623,69.2,10899,-1.11,-0.39,522.3,0,1],[41.964258,25.551616,70.6,12000,-1.13,-0.47,519.8,0,1],[41.964241,25.551611,71.9,11271,-1.16,-0.44,517.0,0,1],[41.964223,25.551606,74.1,12028,-1.04,-0.44,517.1,0,1],[41.964205,25.551603,75.2,12126,-1.09,-0.38,520.7,0,1],[41.964186,25.551601,76.5,12505,-1.13,-0.55,525.8,0,1],[41.964168,25.5516,78.0,12254,-0.94,-0.53,531.3,0,1],[41.964148,25.5516,81.6,12674,-0.9,-0.59,535.8,0,1],[41.964128,25.551601,82.7,12763,-0.87,-0.5,540.2,0,1],[41.964098,25.551606,84.8,13262,-0.7,-0.56,544.5,0,1],[41.964086,25.551608,86.8,13001,-0.54,-0.54,547.4,0,1],[41.964065,25.551611,88.6,13363,-0.52,-0.36,549.7,0,1],[41.964043,25.551616,90.5,13661,-0.48,-0.31,550.9,0,1],[41.964021,25.551621,90.6,12461,-0.38,-0.28,551.7,0,1],[41.964,25.551626,91.8,11904,-0.5,-0.22,548.7,0,1],[41.963976,25.551633,93.4,11689,-0.11,-0.01,543.6,0,0],[41.963922,25.551648,91.8,11492,-0.36,0.31,536.7,0,1]],"chart":[[0.0,97.5,12366,0.177],[6.2,102.2,13086,0.234],[14.8,106.6,13507,0.221],[23.9,110.2,14084,0.133],[33.1,113.0,14419,0.687],[44.1,114.9,13071,1.055],[52.3,112.1,12440,0.909],[61.5,107.4,11333,1.336],[70.4,100.7,11080,1.36],[78.7,95.7,10016,0.741],[87.8,90.5,9474,0.676],[94.0,84.0,9025,0.66],[101.0,78.6,9797,0.57],[107.4,72.3,10863,0.881],[113.4,65.9,9808,0.942],[118.9,63.0,9469,0.615],[124.0,60.0,8757,1.013],[128.9,57.4,8634,0.726],[133.6,56.7,7904,0.111],[138.3,52.4,8169,0.212],[142.8,49.5,9505,0.36],[146.8,47.6,9042,0.335],[150.8,46.1,8964,0.365],[154.8,46.1,8731,0.413],[158.6,48.1,8846,0.439],[162.7,49.9,9107,0.39],[166.7,52.8,9592,0.115],[171.0,52.9,7327,0.071],[175.6,51.9,7576,0.162],[179.8,50.9,7630,0.243],[183.9,50.7,7561,0.281],[188.2,50.0,7485,0.221],[193.0,50.2,7511,0.271],[196.4,50.4,7661,0.283],[200.8,51.0,7649,0.274],[205.0,51.0,7835,0.35],[210.0,52.0,7922,0.295],[213.8,53.0,7980,0.161],[218.2,54.3,8135,0.194],[223.6,53.8,8035,0.085],[227.4,53.4,7894,0.022],[231.8,52.0,9339,0.012],[236.0,51.2,9313,0.004],[240.3,50.9,9198,0.004],[245.3,51.1,9085,0.007],[248.9,51.4,9236,0.005],[253.1,51.4,7184,0.037],[257.5,50.4,7373,0.06],[261.6,49.6,7334,0.075],[265.9,48.8,7241,0.137],[269.9,47.7,8748,0.17],[273.8,46.3,8610,0.226],[277.6,45.1,8832,0.41],[281.4,45.0,8492,0.482],[285.8,44.0,7988,0.386],[288.9,43.2,8460,0.316],[292.4,42.8,8297,0.414],[296.0,44.8,8344,0.283],[300.4,47.1,8405,0.077],[303.7,50.2,8969,0.143],[308.0,51.8,9397,0.362],[312.2,47.1,8896,0.504],[316.2,45.5,8418,0.35],[319.9,44.7,8340,0.348],[323.7,44.5,8486,0.507],[327.4,46.0,9498,0.45],[331.4,50.8,10940,0.869],[335.7,57.5,11033,0.67],[340.6,64.6,11853,0.076],[345.9,63.5,11299,0.061],[352.1,60.1,9815,0.142],[356.2,55.7,9980,0.406],[361.4,50.9,11261,0.356],[365.0,48.6,10659,0.361],[369.1,46.8,10097,0.524],[372.7,44.1,9896,0.429],[377.1,41.3,9495,0.482],[379.9,37.3,9193,0.325],[382.9,36.6,8727,0.293],[386.1,37.2,8543,0.325],[389.2,39.8,9095,0.3],[392.6,43.4,9704,0.229],[397.0,47.3,10380,0.004],[400.3,46.3,10033,0.037],[404.8,44.8,9689,0.125],[408.5,42.4,9250,0.079],[410.7,41.1,9168,0.069],[414.2,40.0,9074,0.18],[416.9,38.4,8924,0.197],[420.3,37.9,8568,0.161],[423.5,36.5,8361,0.145],[426.4,35.5,8182,0.163],[429.4,35.0,7963,0.091],[432.4,34.9,7816,0.069],[435.2,34.9,7924,0.063],[438.3,35.1,7944,0.048],[441.2,36.0,7914,0.026],[444.2,36.6,7976,0.021],[447.2,37.2,8058,0.02],[450.4,38.2,8325,0.029],[454.0,40.0,8729,0.033],[456.9,43.4,9242,0.346],[461.2,49.8,11580,0.949],[464.8,60.1,13419,0.36],[469.8,64.9,11686,0.599],[475.4,72.5,13189,0.221],[481.5,77.8,11661,0.376],[487.9,83.8,12562,0.67],[495.0,90.2,13446,0.177],[502.5,83.6,11937,0.404],[510.6,76.9,10674,0.572],[515.8,69.3,9693,0.739],[521.5,61.6,10787,0.917],[527.2,55.1,9868,0.757],[531.0,49.4,10857,0.701],[535.1,46.5,10760,0.641],[538.9,45.6,12197,0.48],[542.6,42.4,9883,0.452],[546.1,38.5,10414,0.538],[549.9,41.5,9696,0.471],[553.0,45.3,12327,0.599],[556.7,48.2,13815,0.754],[560.8,51.6,11949,0.803],[565.3,58.6,13692,0.875],[570.3,62.1,12815,0.736],[576.7,70.4,13556,1.125],[581.8,76.3,13318,0.542],[588.3,83.0,12602,0.034],[595.4,79.5,11043,0.396],[601.8,71.1,9351,0.763],[607.5,64.7,10832,0.874],[613.5,57.1,10395,0.843],[617.4,52.7,11331,0.519],[621.9,48.5,10964,0.692],[625.9,44.7,9682,0.509],[629.5,41.7,9996,0.446],[633.4,41.2,10555,0.411],[636.4,43.1,11764,0.685],[640.0,48.8,12573,1.278],[644.2,54.4,11441,0.549],[648.9,59.6,10764,0.607],[654.8,64.9,10893,0.049],[659.2,63.3,11297,0.119],[664.5,62.7,11185,0.298],[669.7,61.4,11051,0.433],[674.8,59.2,10875,0.807],[679.8,57.6,10636,0.464],[684.6,57.2,10524,0.548],[689.3,58.5,10384,0.756],[695.0,62.3,11718,0.701],[699.4,64.2,11047,0.272],[704.8,60.6,10838,0.4],[709.8,55.3,10484,0.616],[715.0,51.4,9699,0.562],[718.6,50.2,9321,0.613],[722.8,45.6,8277,0.679],[726.5,39.8,7084,0.333],[729.8,39.4,7992,0.297],[733.1,41.7,7526,0.328],[736.6,44.8,11271,0.495],[740.3,48.2,13410,0.562],[744.5,49.1,12427,0.901],[749.3,53.5,14130,0.666],[753.1,59.5,12185,1.16],[757.9,64.0,13739,0.926],[763.3,67.8,10452,1.369],[769.0,71.9,11271,1.539],[775.2,76.5,12505,1.579],[781.6,82.7,12763,1.007],[788.7,88.6,13363,0.4],[796.0,91.8,11904,0.298]]},"Lap 11":{"lap_time_s":45.9,"total_dist_m":805.7,"max_speed":100.2,"avg_speed":63.5,"max_rpm":14869,"avg_rpm":11027,"max_gfx":1.14,"min_gfx":-1.36,"max_gfy":0.79,"min_gfy":-0.76,"avg_egt":445.4,"ghost":[[41.963922,25.55165,91.8,11492,0.0,0.04,536.7,0,0],[41.96392,25.55165,91.8,11389,0.06,0.08,530.5,0,0],[41.963898,25.551655,91.3,11361,0.12,0.06,514.0,0,0],[41.963875,25.551661,90.9,11707,0.17,-0.09,497.2,0,0],[41.963853,25.551668,91.1,11376,0.24,-0.19,481.1,1,0],[41.96383,25.551673,92.2,11478,0.26,-0.22,463.0,1,0],[41.963808,25.55168,92.8,11650,0.22,-0.26,457.8,1,0],[41.963785,25.551685,93.4,11732,0.11,-0.28,464.7,1,0],[41.963761,25.55169,94.9,11892,0.03,-0.19,480.2,0,0],[41.963738,25.551695,95.7,12096,-0.03,-0.13,503.7,0,0],[41.963715,25.5517,95.3,11214,-0.12,-0.15,519.3,0,0],[41.963691,25.551705,96.2,10706,-0.17,-0.28,531.7,0,0],[41.963668,25.551711,97.2,10812,-0.15,-0.31,533.9,0,0],[41.963645,25.551716,98.2,10895,-0.28,-0.29,533.5,0,1],[41.96362,25.551723,99.4,11121,-0.43,-0.18,530.6,0,1],[41.963595,25.55173,100.2,11212,-0.49,0.04,527.3,0,1],[41.963571,25.551735,100.0,10816,-0.63,0.16,528.9,0,1],[41.963546,25.551743,98.9,10944,-0.72,0.19,532.3,0,1],[41.963521,25.551751,98.4,10915,-0.79,0.16,526.2,0,1],[41.963498,25.551758,97.9,10770,-0.79,0.17,514.7,0,1],[41.963475,25.551768,97.1,10760,-0.85,0.21,494.3,0,1],[41.963451,25.551778,96.5,10695,-0.81,0.16,468.1,0,1],[41.963428,25.551788,95.6,10668,-0.97,0.16,445.3,0,1],[41.963406,25.5518,95.3,10344,-0.97,0.1,424.2,0,1],[41.963383,25.551811,94.7,10478,-1.14,0.19,409.2,0,1],[41.963361,25.551825,94.4,10502,-1.13,0.11,403.4,0,1],[41.963341,25.551838,93.2,10378,-1.25,0.08,398.6,0,1],[41.96332,25.551853,93.6,10458,-1.21,-0.08,396.9,0,1],[41.9633,25.55187,93.6,10458,-1.18,-0.09,399.2,0,1],[41.96328,25.551886,94.1,10515,-1.11,0.07,405.1,0,1],[41.963261,25.551905,94.5,10766,-1.08,0.14,416.2,0,1],[41.963243,25.551925,92.8,10171,-0.86,0.33,429.8,0,1],[41.963225,25.551943,92.5,10233,-0.71,0.41,442.9,0,1],[41.963206,25.551965,90.9,9244,-0.67,0.6,444.9,0,1],[41.96319,25.551985,88.4,9377,-0.47,0.57,439.3,0,1],[41.963173,25.552006,86.0,9073,-0.31,0.53,423.2,0,1],[41.963158,25.552026,84.7,9366,-0.16,0.53,400.0,0,0],[41.963143,25.552046,82.7,8451,-0.01,0.56,383.2,0,0],[41.96313,25.552066,80.3,8814,0.25,0.59,371.1,0,0],[41.963115,25.552086,78.7,8910,0.37,0.49,362.7,0,0],[41.9631,25.552105,76.4,9308,0.5,0.5,357.2,0,0],[41.963086,25.552123,75.0,9299,0.55,0.44,353.7,0,0],[41.963071,25.552138,73.3,9181,0.59,0.47,350.9,0,0],[41.963058,25.552155,71.7,9253,0.75,0.41,345.9,0,0],[41.963043,25.55217,69.9,8774,0.79,0.39,342.8,0,0],[41.963028,25.552183,68.9,8771,0.8,0.34,341.0,0,0],[41.963015,25.552196,67.5,8441,0.83,0.29,339.2,0,0],[41.963,25.552206,66.2,8396,0.94,0.38,336.4,0,0],[41.962985,25.552216,65.7,8146,0.82,0.46,335.9,0,0],[41.962968,25.552225,63.4,7915,0.89,0.56,334.9,0,0],[41.962953,25.55223,61.3,7800,0.9,0.46,333.9,0,0],[41.962938,25.552235,59.7,8591,0.9,0.25,332.3,0,0],[41.962923,25.552238,58.4,8873,0.83,0.09,333.2,0,0],[41.962908,25.55224,59.1,8887,0.82,-0.08,335.7,1,0],[41.962895,25.55224,59.2,8844,0.77,-0.11,344.7,1,0],[41.96288,25.552238,59.7,9074,0.66,-0.19,358.1,1,0],[41.962865,25.552236,60.2,8941,0.56,-0.14,379.4,1,0],[41.96285,25.552233,61.1,9239,0.46,0.04,404.0,1,0],[41.962835,25.552228,61.1,8982,0.26,0.27,425.0,0,0],[41.96282,25.552223,59.7,8525,0.02,0.42,443.1,0,0],[41.962806,25.552218,58.2,8724,-0.11,0.39,447.9,0,0],[41.962791,25.552211,56.6,9868,-0.31,0.32,441.4,0,1],[41.962778,25.552208,55.5,10230,-0.5,0.28,423.9,0,1],[41.962763,25.552205,54.7,10226,-0.57,0.33,398.6,0,1],[41.96275,25.552201,53.5,10200,-0.62,0.34,375.9,0,1],[41.962736,25.5522,51.9,10473,-0.64,0.3,354.6,0,1],[41.962723,25.5522,51.0,9762,-0.65,0.21,342.5,0,1],[41.96271,25.5522,50.2,9342,-0.69,0.15,335.8,0,1],[41.962698,25.552203,49.6,9003,-0.63,0.02,329.3,0,1],[41.962685,25.552206,49.3,10568,-0.69,0.02,324.2,0,1],[41.962673,25.552211,49.9,9781,-0.76,-0.03,326.2,0,1],[41.962661,25.552218,49.3,9337,-0.76,-0.01,332.3,0,1],[41.962651,25.552225,49.5,9718,-0.72,-0.16,342.2,0,1],[41.962641,25.552233,49.9,9930,-0.84,-0.24,355.7,0,1],[41.962631,25.552243,50.9,10720,-0.85,-0.23,377.0,0,1],[41.962621,25.552255,51.9,9948,-0.86,-0.27,395.9,0,1],[41.962613,25.552266,52.2,10205,-0.88,-0.33,411.6,0,1],[41.962605,25.55228,53.7,10202,-0.86,-0.48,429.9,0,1],[41.962598,25.552295,55.3,11860,-0.95,-0.56,445.3,0,1],[41.962591,25.55231,57.2,10781,-0.9,-0.5,456.1,0,1],[41.962585,25.552326,59.5,12307,-0.83,-0.43,465.3,0,1],[41.962578,25.552345,60.5,11855,-0.82,-0.34,474.7,0,1],[41.962575,25.552365,61.6,10647,-0.77,-0.41,483.1,0,1],[41.962571,25.552383,63.0,9399,-0.62,-0.43,488.1,0,1],[41.962568,25.552405,64.8,10247,-0.56,-0.37,487.6,0,1],[41.962565,25.552425,66.1,9743,-0.71,-0.1,486.3,0,1],[41.962563,25.552446,66.9,10179,-0.76,0.05,482.7,0,1],[41.96256,25.552468,65.8,9401,-0.85,0.07,476.9,0,1],[41.962558,25.552491,65.5,9733,-0.91,0.04,470.8,0,1],[41.96256,25.552513,66.1,10795,-0.95,0.07,459.1,0,1],[41.962561,25.552535,65.3,9560,-0.91,0.23,442.8,0,1],[41.962563,25.552556,64.7,9811,-0.81,0.14,427.5,0,1],[41.962566,25.552578,63.5,9357,-0.92,0.18,408.7,0,1],[41.96257,25.5526,64.0,9868,-0.9,0.03,392.6,0,1],[41.962575,25.55262,63.0,9566,-0.94,0.07,384.0,0,1],[41.96258,25.55264,63.6,9764,-1.0,0.03,376.9,0,1],[41.962586,25.552658,63.4,9909,-1.13,-0.01,378.0,0,1],[41.962595,25.552676,62.8,9711,-1.01,-0.05,384.7,0,1],[41.962603,25.552695,63.8,10112,-1.03,-0.17,399.7,0,1],[41.962613,25.55271,64.0,10135,-1.07,-0.21,418.3,0,1],[41.962623,25.552726,64.7,10640,-0.86,-0.19,435.2,0,1],[41.962635,25.552741,66.0,10845,-0.97,-0.1,451.9,0,1],[41.962648,25.552756,65.9,11850,-0.92,-0.02,465.9,0,1],[41.962661,25.55277,65.7,11661,-1.05,-0.08,476.1,0,1],[41.962675,25.552783,66.1,10913,-1.03,-0.19,486.1,0,1],[41.96269,25.552793,66.7,11290,-1.26,-0.37,493.0,0,1],[41.962703,25.552803,67.6,11092,-1.19,-0.5,498.0,0,1],[41.96272,25.552811,70.3,11831,-1.36,-0.6,503.4,0,1],[41.962736,25.55282,72.3,11204,-1.34,-0.61,508.5,0,1],[41.962755,25.552825,74.3,11973,-1.32,-0.59,512.6,0,1],[41.962773,25.55283,76.7,11727,-1.11,-0.56,519.0,0,1],[41.962791,25.552833,78.5,12690,-1.1,-0.51,524.7,0,1],[41.962811,25.552835,80.2,12150,-1.02,-0.55,529.1,0,1],[41.962831,25.552836,82.0,13080,-0.87,-0.61,533.2,0,1],[41.962851,25.552838,84.2,12744,-0.71,-0.58,536.6,0,1],[41.962871,25.552836,86.6,13283,-0.62,-0.37,538.2,0,1],[41.962893,25.552835,88.1,13183,-0.42,0.05,539.6,0,1],[41.962915,25.552833,88.0,12312,-0.2,0.31,540.0,0,0],[41.962938,25.552831,86.0,12515,-0.08,0.44,536.3,0,0],[41.96296,25.55283,84.7,12437,-0.02,0.42,524.1,0,0],[41.962981,25.552826,83.2,12016,-0.05,0.48,505.1,0,0],[41.963001,25.552825,81.4,11801,-0.08,0.52,484.0,0,0],[41.963021,25.552823,79.5,11481,-0.16,0.55,456.0,0,0],[41.963043,25.552821,77.6,11254,-0.27,0.58,432.1,0,1],[41.963061,25.552818,75.5,11035,-0.43,0.62,417.1,0,1],[41.963081,25.552816,73.3,10681,-0.51,0.61,403.5,0,1],[41.9631,25.552813,70.9,10375,-0.56,0.58,392.9,0,1],[41.963116,25.55281,68.9,9900,-0.63,0.57,385.8,0,1],[41.963135,25.552803,67.0,9350,-0.65,0.55,377.6,0,1],[41.96315,25.552798,64.8,9263,-0.59,0.6,369.6,0,1],[41.963166,25.552791,63.0,9328,-0.62,0.57,365.4,0,1],[41.963181,25.552785,60.5,9256,-0.71,0.61,361.6,0,1],[41.963195,25.552776,58.6,10237,-0.68,0.51,359.3,0,1],[41.963208,25.552768,56.4,10328,-0.72,0.48,357.5,0,1],[41.963221,25.552758,55.0,10286,-0.78,0.37,354.6,0,1],[41.963231,25.552746,53.4,10001,-0.81,0.29,350.1,0,1],[41.963243,25.552735,52.4,9857,-0.78,0.25,347.9,0,1],[41.963251,25.552723,51.8,9943,-0.8,0.25,343.9,0,1],[41.963261,25.55271,50.7,9391,-0.82,0.34,341.5,0,1],[41.963268,25.552695,49.7,9363,-0.81,0.29,339.5,0,1],[41.963275,25.552681,48.1,9151,-0.81,0.2,337.0,0,1],[41.96328,25.552666,47.5,9178,-0.8,0.14,335.0,0,1],[41.963283,25.552651,47.5,9414,-0.74,0.09,334.2,0,1],[41.963286,25.552635,46.5,8703,-0.69,0.14,334.3,0,1],[41.963288,25.55262,46.5,8852,-0.67,0.06,337.3,0,1],[41.963288,25.552605,46.0,8680,-0.58,0.16,341.4,0,1],[41.963288,25.552588,45.8,8891,-0.6,0.12,348.7,0,1],[41.963286,25.552575,44.7,9010,-0.67,0.04,358.9,0,1],[41.963283,25.55256,44.7,9216,-0.71,-0.16,371.5,0,1],[41.96328,25.552545,45.3,9247,-0.74,-0.21,390.0,0,1],[41.963276,25.552531,46.3,9615,-0.86,-0.33,410.0,0,1],[41.96327,25.552518,46.8,9397,-0.79,-0.41,426.5,0,1],[41.963263,25.552505,49.2,10084,-0.68,-0.54,442.3,0,1],[41.963255,25.552493,51.0,9208,-0.49,-0.52,453.3,0,1],[41.963246,25.552481,52.9,9526,-0.29,-0.57,459.2,0,1],[41.963236,25.55247,54.6,9863,-0.01,-0.41,462.2,0,0],[41.963226,25.552458,56.9,10531,0.26,-0.18,464.4,1,0],[41.963216,25.552445,56.5,10195,0.44,0.13,466.0,0,0],[41.963206,25.55243,55.8,9741,0.57,0.26,465.6,0,0],[41.963198,25.552416,54.8,10183,0.7,0.34,457.0,0,0],[41.96319,25.552401,53.6,9907,0.79,0.33,444.0,0,0],[41.963183,25.552386,52.1,9770,0.76,0.32,423.6,0,0],[41.963176,25.55237,51.2,9600,0.75,0.32,397.6,0,0],[41.963171,25.552353,50.1,9326,0.71,0.25,375.9,0,0],[41.963168,25.552336,48.6,9391,0.66,0.13,356.8,0,0],[41.963166,25.552321,48.5,9280,0.58,0.13,344.6,0,0],[41.963165,25.552305,48.6,9168,0.66,0.14,338.9,1,0],[41.963163,25.552288,47.1,9240,0.63,0.22,339.2,0,0],[41.963165,25.552273,46.9,9552,0.73,0.01,348.2,0,0],[41.963165,25.552256,46.2,8759,0.68,-0.12,359.2,0,0],[41.963168,25.552241,47.0,10291,0.83,-0.32,372.7,1,0],[41.963171,25.552226,48.1,10160,0.75,-0.5,389.6,1,0],[41.963175,25.552213,49.6,11952,0.84,-0.51,404.7,1,0],[41.96318,25.552198,52.2,10591,0.77,-0.57,421.2,1,0],[41.963186,25.552183,53.4,12615,0.94,-0.47,438.0,1,0],[41.963195,25.552168,55.6,11127,0.85,-0.59,454.0,1,0],[41.963203,25.552155,57.1,12481,0.95,-0.59,470.3,1,0],[41.963213,25.55214,59.6,11843,0.94,-0.47,483.7,1,0],[41.963223,25.552126,61.8,13440,0.9,-0.39,492.1,1,0],[41.963235,25.552115,62.0,11194,0.7,-0.29,501.0,1,0],[41.963248,25.552103,64.0,9677,0.53,-0.45,503.2,1,0],[41.963261,25.552093,65.2,9713,0.32,-0.46,498.9,1,0],[41.963276,25.552081,67.1,9865,0.15,-0.48,491.9,1,0],[41.96329,25.552071,68.8,10197,0.08,-0.23,483.7,0,0],[41.963305,25.55206,70.2,10425,0.06,0.11,476.8,0,0],[41.96332,25.55205,69.3,9751,0.13,0.28,472.6,0,0],[41.963336,25.552038,67.4,9787,0.16,0.43,469.6,0,0],[41.963351,25.552026,67.1,9498,0.31,0.47,461.5,0,0],[41.963366,25.552016,64.8,8659,0.38,0.58,446.9,0,0],[41.963381,25.552006,62.5,10167,0.5,0.52,426.7,0,0],[41.963395,25.551998,60.9,10942,0.55,0.41,407.0,0,0],[41.96341,25.551991,59.2,10513,0.6,0.43,385.6,0,0],[41.963425,25.551985,58.1,10528,0.6,0.43,369.1,0,0],[41.963438,25.55198,56.3,10085,0.67,0.49,357.6,0,0],[41.963451,25.551976,54.5,9716,0.6,0.51,346.3,0,0],[41.963465,25.551973,52.8,9484,0.65,0.43,336.9,0,0],[41.963478,25.551973,50.8,9132,0.67,0.45,329.6,0,0],[41.963491,25.551973,49.9,8910,0.63,0.32,321.7,0,0],[41.963503,25.551975,47.9,9066,0.61,0.32,315.8,0,0],[41.963516,25.551978,47.5,9889,0.68,0.35,314.0,0,0],[41.963526,25.551983,46.6,9829,0.66,0.46,311.7,0,0],[41.963538,25.551988,44.3,9668,0.68,0.48,308.6,0,0],[41.963548,25.551996,42.6,9623,0.69,0.29,305.6,0,0],[41.963556,25.552005,41.5,9598,0.63,0.14,301.5,0,0],[41.963563,25.552013,41.2,10160,0.67,0.1,297.7,0,0],[41.96357,25.552023,41.0,9986,0.69,0.02,300.9,0,0],[41.963576,25.552035,40.3,9813,0.66,0.0,312.1,0,0],[41.963581,25.552046,40.9,10314,0.68,-0.12,330.6,1,0],[41.963585,25.552058,40.9,10186,0.69,-0.16,350.1,0,0],[41.963588,25.552073,41.5,10670,0.68,-0.23,376.8,1,0],[41.96359,25.552086,42.5,10681,0.71,-0.29,401.5,1,0],[41.963591,25.5521,43.3,11450,0.75,-0.29,420.2,1,0],[41.963591,25.552115,44.5,11621,0.73,-0.33,439.7,1,0],[41.96359,25.55213,45.5,11897,0.81,-0.31,457.6,1,0],[41.963586,25.552145,46.7,11545,0.83,-0.35,470.2,1,0],[41.963583,25.552158,47.7,12626,0.84,-0.41,483.9,1,0],[41.963578,25.552173,49.1,13221,0.94,-0.61,497.8,1,0],[41.963573,25.552188,51.0,11762,0.87,-0.74,508.0,1,0],[41.963566,25.552201,54.1,13667,0.75,-0.65,513.0,1,0],[41.963558,25.552216,56.9,12900,0.57,-0.37,515.7,1,0],[41.963548,25.55223,57.8,13253,0.37,-0.05,516.5,1,0],[41.963536,25.552243,57.9,11357,0.1,0.1,513.9,0,0],[41.963526,25.552256,57.3,9897,-0.03,0.19,503.2,0,0],[41.963516,25.55227,56.6,10311,-0.19,0.22,489.7,0,0],[41.963506,25.552283,55.8,9837,-0.32,0.21,467.5,0,1],[41.963496,25.552296,54.9,9960,-0.42,0.23,439.2,0,1],[41.963486,25.55231,54.3,9879,-0.55,0.21,414.5,0,1],[41.963478,25.552323,53.3,10111,-0.64,0.27,391.6,0,1],[41.96347,25.552338,52.6,9610,-0.69,0.28,377.9,0,1],[41.963463,25.552353,51.3,9664,-0.71,0.32,370.4,0,1],[41.963456,25.552368,50.2,9344,-0.72,0.28,362.5,0,1],[41.963451,25.552383,49.1,9137,-0.74,0.29,355.9,0,1],[41.963448,25.5524,48.3,8975,-0.7,0.24,350.9,0,1],[41.963446,25.552415,47.0,8916,-0.67,0.17,345.2,0,1],[41.963445,25.552431,46.5,8484,-0.62,0.11,341.9,0,1],[41.963445,25.552446,46.4,8256,-0.59,0.06,340.1,0,1],[41.963445,25.552461,45.7,8103,-0.56,0.02,338.8,0,1],[41.963446,25.552476,45.8,8639,-0.59,-0.04,337.7,0,1],[41.963448,25.552493,46.1,10011,-0.71,-0.1,337.6,0,1],[41.963451,25.552506,46.1,9235,-0.73,-0.19,344.2,0,1],[41.963455,25.552521,46.8,10348,-0.83,-0.35,361.5,0,1],[41.96346,25.552536,48.1,10409,-0.85,-0.39,380.8,0,1],[41.963466,25.55255,49.7,11522,-0.94,-0.44,406.4,0,1],[41.963475,25.552561,50.8,11280,-0.82,-0.4,432.2,0,1],[41.963483,25.552575,52.7,12547,-0.94,-0.43,449.7,0,1],[41.963491,25.552586,53.9,11641,-0.93,-0.47,464.9,0,1],[41.963503,25.552598,55.3,13324,-0.97,-0.52,477.5,0,1],[41.963513,25.552608,57.6,12476,-1.02,-0.61,486.8,0,1],[41.963526,25.552618,59.3,12875,-1.12,-0.66,495.2,0,1],[41.96354,25.552626,61.7,13178,-1.14,-0.67,502.0,0,1],[41.963553,25.552635,64.5,13015,-1.11,-0.6,506.6,0,1],[41.96357,25.55264,66.3,11711,-1.14,-0.49,511.5,0,1],[41.963585,25.552645,68.0,10674,-1.08,-0.49,512.1,0,1],[41.963603,25.552648,69.6,11102,-0.99,-0.52,511.1,0,1],[41.96362,25.552651,71.4,11450,-0.73,-0.55,509.8,0,1],[41.963636,25.552653,73.4,10901,-0.8,-0.58,508.5,0,1],[41.963655,25.552653,75.4,11380,-0.71,-0.39,507.3,0,1],[41.963673,25.552653,77.5,11755,-0.61,-0.34,509.3,0,1],[41.963683,25.552652,77.5,11755,-0.6,-0.36,509.3,0,1],[41.963693,25.552651,79.4,11926,-0.83,-0.55,512.3,0,1],[41.963711,25.552648,81.8,12279,-0.74,-0.59,515.1,0,1],[41.963731,25.552645,83.8,12581,-0.65,-0.58,519.8,0,1],[41.963753,25.552641,85.6,12928,-0.55,-0.56,525.2,0,1],[41.963773,25.552636,87.9,13049,-0.46,-0.57,529.9,0,1],[41.963795,25.55263,89.7,13303,-0.29,-0.52,535.1,0,1],[41.963816,25.552625,91.6,13562,-0.21,-0.51,538.5,0,1],[41.963838,25.552618,93.4,13885,-0.29,-0.44,541.1,0,1],[41.963861,25.552611,95.0,14061,-0.39,-0.36,542.9,0,1],[41.963885,25.552605,96.2,14228,-0.4,-0.26,545.3,0,1],[41.963908,25.552596,97.1,14426,-0.24,0.0,547.6,0,1],[41.963931,25.55259,97.7,14419,-0.07,0.25,550.8,0,0],[41.963955,25.55258,96.0,13458,0.14,0.42,553.3,0,0],[41.963978,25.552571,94.2,13695,0.35,0.38,549.0,0,0],[41.964001,25.552563,93.0,13446,0.48,0.38,535.1,0,0],[41.964023,25.552556,91.8,13321,0.48,0.5,514.3,0,0],[41.964046,25.55255,90.0,12998,0.45,0.58,491.1,0,0],[41.964068,25.552545,87.6,12533,0.44,0.61,461.3,0,0],[41.964091,25.55254,85.5,12325,0.39,0.57,437.2,0,0],[41.964111,25.552535,83.4,12074,0.32,0.57,421.4,0,0],[41.964133,25.552531,81.5,11909,0.22,0.57,408.0,0,0],[41.964153,25.552528,79.4,11352,0.08,0.56,397.6,0,0],[41.964173,25.552525,77.3,11219,-0.04,0.57,391.0,0,0],[41.964193,25.552521,75.5,10883,-0.18,0.59,385.7,0,0],[41.964211,25.552518,73.3,10689,-0.29,0.63,380.7,0,1],[41.96423,25.552515,70.9,10405,-0.4,0.65,375.9,0,1],[41.964248,25.552511,68.7,9613,-0.44,0.66,371.2,0,1],[41.964265,25.552508,66.3,9108,-0.53,0.68,368.5,0,1],[41.964281,25.552503,63.8,9066,-0.54,0.64,364.7,0,1],[41.964296,25.552496,61.4,9168,-0.63,0.65,361.8,0,1],[41.964311,25.552491,59.4,8883,-0.6,0.57,362.2,0,1],[41.964326,25.552483,56.8,8678,-0.6,0.57,361.9,0,1],[41.96434,25.552476,55.3,8442,-0.6,0.59,360.1,0,1],[41.964351,25.552466,53.3,8203,-0.62,0.62,359.9,0,1],[41.964363,25.552458,50.5,9306,-0.55,0.61,359.1,0,1],[41.964375,25.552448,48.6,9163,-0.58,0.5,356.6,0,1],[41.964383,25.552436,46.7,9029,-0.61,0.46,354.3,0,1],[41.964391,25.552425,45.1,8656,-0.55,0.42,352.8,0,1],[41.9644,25.552413,43.6,9337,-0.55,0.41,349.6,0,1],[41.964406,25.552401,42.2,9560,-0.57,0.3,346.8,0,1],[41.964411,25.55239,40.7,9604,-0.6,0.2,343.6,0,1],[41.964416,25.552376,40.3,9326,-0.59,0.01,340.8,0,1],[41.96442,25.552365,40.0,9593,-0.6,-0.03,339.0,0,1],[41.964421,25.552351,40.5,9626,-0.6,-0.05,342.0,0,1],[41.964423,25.552338,40.5,9907,-0.58,0.16,350.1,0,1],[41.964423,25.552325,40.5,10159,-0.57,0.18,364.3,0,1],[41.964423,25.552311,38.8,9963,-0.56,0.18,381.7,0,1],[41.96442,25.552298,38.7,10467,-0.64,0.19,403.4,0,1],[41.964418,25.552286,38.7,9249,-0.65,0.2,421.9,0,1],[41.964413,25.552275,36.9,8804,-0.69,0.11,432.6,0,1],[41.964408,25.552265,37.8,10311,-0.7,-0.28,439.4,0,1],[41.964401,25.552256,38.7,11695,-0.75,-0.38,442.7,0,1],[41.964395,25.552246,41.1,13419,-0.72,-0.49,447.8,0,1],[41.964386,25.55224,41.8,13060,-0.77,-0.5,456.8,0,1],[41.964378,25.552233,43.9,13917,-0.81,-0.46,470.1,0,1],[41.964368,25.552226,46.3,13824,-0.73,-0.42,482.4,0,1],[41.964356,25.552221,45.6,13227,-0.8,-0.44,494.7,0,1],[41.964346,25.552218,48.4,11668,-0.81,-0.61,501.7,0,1],[41.964335,25.552216,51.0,13123,-0.79,-0.73,501.8,0,1],[41.964321,25.552213,53.1,13611,-0.72,-0.62,501.7,0,1],[41.964308,25.552213,56.1,13461,-0.79,-0.53,503.0,0,1],[41.964295,25.552215,57.5,14268,-0.61,-0.48,504.9,0,1],[41.964281,25.552216,58.6,12897,-0.55,-0.65,509.1,0,1],[41.964266,25.55222,61.6,13739,-0.46,-0.76,514.7,0,1],[41.964251,25.552223,64.8,11890,-0.45,-0.75,516.9,0,1],[41.964236,25.552228,67.0,12484,-0.36,-0.69,519.5,0,1],[41.96422,25.552233,69.5,12679,-0.47,-0.7,522.2,0,1],[41.964203,25.552238,72.0,13131,-0.48,-0.58,525.2,0,1],[41.964186,25.552245,74.4,13739,-0.43,-0.56,531.0,0,1],[41.964168,25.552251,75.6,13966,-0.42,-0.53,538.2,0,1],[41.96415,25.552258,77.9,12026,-0.36,-0.59,542.4,0,1],[41.964133,25.552266,79.9,11862,-0.15,-0.57,542.9,0,0],[41.964113,25.552276,81.8,12150,0.01,-0.56,542.8,0,0],[41.964095,25.552285,83.9,12414,0.06,-0.38,544.2,0,0],[41.964075,25.552295,85.8,13100,0.16,0.01,545.8,1,0],[41.964055,25.552305,85.7,12549,0.17,0.41,549.4,0,0],[41.964035,25.552313,83.7,11769,0.17,0.66,552.2,0,0],[41.964015,25.552321,81.4,11227,0.19,0.74,546.5,0,0],[41.963995,25.55233,78.6,10693,0.24,0.79,531.1,0,0],[41.963975,25.552338,75.8,10885,0.31,0.72,511.9,0,0],[41.963956,25.552346,73.0,9700,0.43,0.64,484.6,0,0],[41.96394,25.552353,70.9,11303,0.53,0.63,457.2,0,0],[41.963921,25.552358,68.9,11973,0.59,0.74,437.9,0,0],[41.963905,25.552363,66.2,11470,0.67,0.78,420.6,0,0],[41.963888,25.552366,63.0,11070,0.7,0.72,408.5,0,0],[41.963871,25.552368,60.5,10836,0.63,0.65,400.2,0,0],[41.963856,25.552368,58.5,10672,0.7,0.64,392.2,0,0],[41.963841,25.552368,56.0,10375,0.65,0.64,385.4,0,0],[41.963828,25.552365,53.6,10812,0.6,0.59,379.0,0,0],[41.963815,25.552363,51.6,11070,0.61,0.43,371.7,0,0],[41.963801,25.552358,49.6,10729,0.64,0.41,364.9,0,0],[41.96379,25.552353,48.9,10638,0.6,0.33,359.4,0,0],[41.963778,25.552346,47.1,10387,0.65,0.46,356.0,0,0],[41.963768,25.55234,46.0,10476,0.65,0.36,356.7,0,0],[41.963758,25.552331,43.9,10335,0.72,0.26,361.5,0,0],[41.96375,25.55232,43.5,10706,0.72,0.1,371.8,0,0],[41.963741,25.55231,43.5,11885,0.72,0.02,388.4,0,0],[41.963735,25.552298,43.1,10847,0.69,-0.05,406.8,0,0],[41.96373,25.552285,43.2,10980,0.69,-0.04,429.4,1,0],[41.963725,25.552271,44.0,11348,0.69,-0.1,450.5,1,0],[41.963721,25.552258,43.4,11269,0.8,-0.15,468.3,0,0],[41.963718,25.552243,44.2,11282,0.73,-0.23,485.7,1,0],[41.963716,25.552228,45.5,11607,0.78,-0.27,498.0,1,0],[41.963716,25.552213,45.8,11571,0.9,-0.35,507.8,1,0],[41.963716,25.552198,47.0,11435,0.84,-0.55,518.2,1,0],[41.963718,25.552183,49.1,12711,0.77,-0.56,526.2,1,0],[41.963721,25.552166,51.6,13192,0.93,-0.44,532.6,1,0],[41.963726,25.552151,52.9,13992,0.86,-0.41,539.1,1,0],[41.963731,25.552135,53.7,11983,0.83,-0.47,543.5,1,0],[41.963736,25.55212,56.2,13866,0.84,-0.65,541.9,1,0],[41.963745,25.552105,58.1,14201,0.78,-0.5,538.5,1,0],[41.963753,25.552088,60.8,13914,0.58,-0.51,535.2,1,0],[41.963761,25.552073,61.4,13930,0.5,-0.48,533.7,1,0],[41.963771,25.552058,64.8,12310,0.32,-0.64,532.0,1,0],[41.963783,25.552043,67.2,12636,0.23,-0.71,533.0,1,0],[41.963795,25.552026,69.5,12586,0.24,-0.72,534.9,1,0],[41.963806,25.55201,72.2,13504,0.33,-0.66,537.4,1,0],[41.963818,25.551993,74.7,13767,0.53,-0.37,539.1,1,0],[41.963831,25.551976,76.4,14067,0.72,-0.04,542.3,1,0],[41.963845,25.551958,76.0,13793,0.9,0.18,547.5,0,0],[41.96386,25.551941,75.0,13181,1.03,0.27,548.6,0,0],[41.963875,25.551926,74.4,13386,1.05,0.29,541.6,0,0],[41.96389,25.551913,73.0,12878,1.07,0.32,525.3,0,0],[41.963906,25.5519,71.8,12709,1.08,0.33,501.8,0,0],[41.963921,25.55189,70.9,12586,1.04,0.31,478.3,0,0],[41.963938,25.55188,69.4,12599,0.92,0.37,450.4,0,0],[41.963955,25.551871,68.4,12486,1.04,0.26,430.1,0,0],[41.963971,25.551865,66.9,12224,0.93,0.32,419.0,0,0],[41.963988,25.55186,66.6,12239,0.92,0.25,409.0,0,0],[41.964005,25.551856,64.9,12422,0.98,0.15,404.1,0,0],[41.964021,25.551855,64.2,11536,1.06,0.13,404.4,0,0],[41.964036,25.551855,64.9,13333,0.93,0.06,406.6,1,0],[41.964053,25.551855,63.3,13461,1.06,0.24,414.7,0,0],[41.964068,25.551858,64.7,14869,1.05,0.08,430.3,1,0],[41.964083,25.551863,63.5,12252,0.96,-0.02,454.0,0,0],[41.9641,25.551868,64.7,14323,1.14,-0.11,477.9,1,0],[41.964115,25.551875,65.8,13898,1.03,-0.19,499.8,1,0],[41.96413,25.551883,65.5,14187,0.87,-0.03,520.8,0,0],[41.964145,25.551893,68.3,13210,0.65,0.07,533.3,1,0],[41.964158,25.551905,67.7,13695,0.38,0.33,539.5,0,0],[41.964173,25.551918,66.3,11525,-0.01,0.47,542.2,0,0],[41.964186,25.55193,64.7,10976,-0.2,0.6,533.3,0,0],[41.9642,25.551943,62.6,10760,-0.39,0.65,517.9,0,1],[41.964213,25.551953,59.9,10089,-0.45,0.73,493.5,0,1],[41.964226,25.551965,57.7,10462,-0.56,0.71,464.4,0,1],[41.96424,25.551973,54.8,10922,-0.59,0.6,439.9,0,1],[41.964253,25.55198,52.3,11562,-0.64,0.51,417.7,0,1],[41.964265,25.551986,51.6,11411,-0.65,0.37,401.8,0,1],[41.964278,25.55199,49.7,11554,-0.69,0.37,392.9,0,1],[41.964291,25.551995,48.7,11284,-0.61,0.43,387.4,0,1],[41.964303,25.551995,47.6,10704,-0.67,0.43,385.2,0,1],[41.964315,25.551995,45.1,10256,-0.62,0.41,383.1,0,1],[41.964326,25.551995,44.1,10188,-0.63,0.25,381.0,0,1],[41.964338,25.551991,43.2,9951,-0.67,0.16,380.4,0,1],[41.964348,25.551986,42.4,10279,-0.67,0.04,381.6,0,1],[41.964358,25.551981,42.3,11238,-0.68,-0.09,387.3,0,1],[41.964366,25.551975,42.7,11705,-0.75,-0.14,402.2,0,1],[41.964376,25.551966,43.2,11741,-0.79,-0.14,421.1,0,1],[41.964385,25.551958,43.7,11862,-0.74,-0.25,446.5,0,1],[41.964391,25.551946,44.1,12077,-0.78,-0.15,470.0,0,1],[41.964398,25.551935,45.7,12928,-0.81,-0.02,489.8,0,1],[41.964405,25.551921,45.2,11131,-0.73,0.1,508.3,0,1],[41.96441,25.551908,44.2,11183,-0.71,-0.06,517.1,0,1],[41.964413,25.551895,45.3,11843,-0.79,-0.23,520.4,0,1],[41.964416,25.55188,46.4,11935,-0.7,-0.34,524.7,0,1],[41.964418,25.551865,47.2,13271,-0.69,-0.4,528.2,0,1],[41.964418,25.55185,48.8,12703,-0.7,-0.28,531.7,0,1],[41.964418,25.551833,50.5,14354,-0.72,-0.22,540.3,0,1],[41.964418,25.551816,50.1,11290,-0.77,-0.14,550.1,0,1],[41.964415,25.5518,51.0,11235,-0.88,-0.29,551.8,0,1],[41.964411,25.551783,51.9,10700,-0.88,-0.28,548.6,0,1],[41.964408,25.551768,53.1,10699,-1.01,-0.24,542.9,0,1],[41.964401,25.551751,53.9,11265,-1.03,-0.31,537.4,0,1],[41.964395,25.551736,54.4,11057,-0.98,-0.46,531.7,0,1],[41.964386,25.551721,56.4,12264,-1.01,-0.5,533.2,0,1],[41.964378,25.551708,58.7,12050,-1.03,-0.5,536.9,0,1],[41.964366,25.551695,59.7,12782,-0.97,-0.47,542.6,0,1],[41.964356,25.551681,61.6,13117,-0.95,-0.5,549.3,0,1],[41.964345,25.551668,63.6,13443,-0.86,-0.35,555.6,0,1],[41.964331,25.551656,64.9,14051,-0.83,-0.32,561.5,0,1],[41.964316,25.551646,65.2,12526,-1.08,-0.3,566.2,0,1],[41.964303,25.551635,67.7,11921,-1.05,-0.42,566.5,0,1],[41.964288,25.551625,68.8,10725,-1.04,-0.45,563.0,0,1],[41.964271,25.551616,70.3,10541,-1.11,-0.51,557.6,0,1],[41.964255,25.551613,72.4,11365,-1.1,-0.52,553.2,0,1],[41.964236,25.551608,74.1,11594,-0.88,-0.48,546.8,0,1],[41.964218,25.551603,75.7,11500,-0.93,-0.49,544.5,0,1],[41.9642,25.551598,77.4,11956,-0.94,-0.51,544.0,0,1],[41.96418,25.551595,79.2,12468,-0.89,-0.53,544.5,0,1],[41.964161,25.551593,81.0,12422,-0.92,-0.54,546.9,0,1],[41.96414,25.551593,83.0,12466,-0.87,-0.52,549.9,0,1],[41.96412,25.551591,84.9,13195,-0.86,-0.5,554.1,0,1],[41.964098,25.551591,86.4,13461,-0.83,-0.48,557.9,0,1],[41.964076,25.551593,88.2,13676,-0.79,-0.43,560.6,0,1],[41.964055,25.551596,89.9,13627,-0.69,-0.39,562.4,0,1],[41.964033,25.5516,90.9,13808,-0.66,-0.4,562.9,0,1],[41.96401,25.551603,92.2,13802,-0.57,-0.49,563.4,0,1],[41.963986,25.551606,94.1,12502,-0.46,-0.43,562.6,0,1],[41.963965,25.551611,96.0,12145,-0.54,-0.4,560.0,0,1],[41.963917,25.551623,98.3,12591,-0.52,-0.46,561.5,0,1]],"chart":[[0.0,91.8,11492,0.002],[5.3,90.9,11707,0.037],[12.9,92.8,11650,0.116],[20.8,95.7,12096,0.018],[28.7,97.2,10812,0.119],[37.0,100.2,11212,0.242],[45.4,98.4,10915,0.65],[53.5,96.5,10695,0.682],[61.5,94.7,10478,1.336],[69.3,93.6,10458,1.47],[77.2,94.5,10766,1.186],[85.1,90.9,9244,0.809],[92.4,84.7,9366,0.307],[99.3,78.7,8910,0.377],[105.8,73.3,9181,0.569],[111.9,68.9,8771,0.756],[117.4,65.7,8146,0.884],[122.9,59.7,8591,0.873],[127.7,59.2,8844,0.605],[132.8,61.1,9239,0.213],[137.8,58.2,8724,0.164],[142.7,54.7,10226,0.434],[147.2,51.0,9762,0.467],[151.5,49.3,10568,0.476],[155.6,49.5,9718,0.544],[159.8,51.9,9948,0.812],[164.0,55.3,11860,1.216],[168.7,60.5,11855,0.788],[173.7,64.8,10247,0.451],[179.0,65.8,9401,0.727],[184.6,65.3,9560,0.881],[190.1,64.0,9868,0.811],[195.2,63.4,9909,1.277],[200.5,64.0,10135,1.189],[205.9,65.9,11850,0.847],[211.5,66.7,11290,1.725],[217.1,72.3,11204,2.168],[223.3,78.5,12690,1.47],[230.0,84.2,12744,0.841],[237.1,88.0,12312,0.136],[244.5,83.2,12016,0.233],[251.4,77.6,11254,0.409],[257.8,70.9,10375,0.65],[263.5,64.8,9263,0.708],[268.8,58.6,10237,0.723],[273.6,53.4,10001,0.74],[278.1,50.7,9391,0.788],[282.3,47.5,9178,0.66],[286.2,46.5,8852,0.453],[289.9,44.7,9010,0.451],[293.7,46.3,9615,0.848],[297.7,51.0,9208,0.51],[302.0,56.9,10531,0.1],[306.7,54.8,10183,0.606],[311.2,51.2,9600,0.665],[315.4,48.5,9280,0.353],[319.4,46.9,9552,0.533],[323.4,48.1,10160,0.812],[327.3,53.4,12615,1.104],[332.0,59.6,11843,1.104],[337.0,64.0,9677,0.483],[342.3,68.8,10197,0.059],[348.1,67.4,9787,0.21],[353.8,62.5,10167,0.52],[359.0,58.1,10528,0.545],[363.6,52.8,9484,0.607],[367.8,47.9,9066,0.474],[371.8,44.3,9668,0.693],[375.3,41.2,10160,0.459],[378.7,40.9,10314,0.477],[382.2,42.5,10681,0.588],[385.8,45.5,11897,0.752],[389.6,49.1,13221,1.256],[393.8,56.9,12900,0.462],[398.7,57.3,9897,0.037],[403.4,54.9,9960,0.229],[407.9,52.6,9610,0.554],[412.2,49.1,9137,0.632],[416.3,46.5,8484,0.397],[420.0,45.8,8639,0.35],[423.8,46.8,10348,0.811],[427.9,50.8,11280,0.832],[432.3,55.3,13324,1.211],[437.0,61.7,13178,1.748],[442.3,68.0,10674,1.407],[448.0,73.4,10901,0.976],[453.3,77.5,11755,0.49],[458.6,83.8,12581,0.759],[465.8,89.7,13303,0.355],[473.4,95.0,14061,0.282],[481.3,97.7,14419,0.067],[489.4,93.0,13446,0.375],[497.0,87.6,12533,0.566],[504.4,81.5,11909,0.373],[511.1,75.5,10883,0.38],[517.3,68.7,9613,0.629],[522.8,61.4,9168,0.819],[527.9,55.3,8442,0.708],[532.5,48.6,9163,0.586],[536.5,43.6,9337,0.471],[540.0,40.3,9326,0.348],[543.3,40.5,9907,0.362],[546.7,38.7,10467,0.446],[549.7,37.8,10311,0.568],[553.0,41.8,13060,0.843],[556.7,45.6,13227,0.834],[560.7,53.1,13611,0.903],[565.1,58.6,12897,0.725],[570.2,67.0,12484,0.606],[576.0,74.4,13739,0.499],[582.1,79.9,11862,0.347],[589.0,85.8,13100,0.026],[596.0,81.4,11227,0.584],[602.9,73.0,9700,0.595],[608.7,66.2,11470,1.057],[614.2,58.5,10672,0.9],[618.8,51.6,11070,0.557],[623.1,47.1,10387,0.634],[627.0,43.5,10706,0.528],[630.7,43.2,10980,0.478],[634.4,44.2,11282,0.586],[638.1,47.0,11435,1.008],[642.2,52.9,13992,0.908],[646.6,58.1,14201,0.858],[651.5,64.8,12310,0.512],[657.0,72.2,13504,0.545],[663.1,76.0,13793,0.842],[669.4,73.0,12878,1.247],[675.4,69.4,12599,0.983],[681.2,66.6,12239,0.909],[686.6,64.9,13333,0.869],[691.8,63.5,12252,0.922],[697.3,65.5,14187,0.758],[702.9,66.3,11525,0.221],[708.3,59.9,10089,0.735],[713.3,52.3,11562,0.67],[717.7,48.7,11284,0.557],[721.6,44.1,10188,0.459],[725.3,42.3,11238,0.471],[728.9,43.7,11862,0.61],[732.6,45.2,11131,0.543],[736.3,46.4,11935,0.606],[740.2,50.5,14354,0.567],[744.4,51.9,10700,0.853],[748.7,54.4,11057,1.172],[753.4,59.7,12782,1.162],[758.5,64.9,14051,0.791],[763.9,68.8,10725,1.284],[769.9,74.1,11594,1.005],[776.2,79.2,12468,1.073],[782.9,84.9,13195,0.99],[790.2,89.9,13627,0.628],[797.9,94.1,12502,0.396]]},"Lap 12":{"lap_time_s":45.0,"total_dist_m":808.3,"max_speed":118.3,"avg_speed":64.8,"max_rpm":14796,"avg_rpm":11399,"max_gfx":1.17,"min_gfx":-1.82,"max_gfy":0.89,"min_gfy":-0.82,"avg_egt":475.0,"ghost":[[41.963917,25.551623,98.3,12591,-0.2,-0.31,561.5,0,0],[41.963905,25.551626,99.9,12671,-0.23,-0.46,562.5,0,1],[41.96388,25.551631,101.5,12776,-0.25,-0.45,565.1,0,1],[41.963855,25.551638,103.1,13066,-0.29,-0.39,569.6,0,1],[41.96383,25.551645,104.6,13357,-0.29,-0.4,574.5,0,1],[41.963803,25.551651,105.5,13562,-0.24,-0.37,576.7,0,1],[41.963778,25.55166,107.3,13483,-0.15,-0.38,576.9,0,0],[41.963751,25.551666,108.5,13673,-0.09,-0.34,575.9,0,0],[41.963725,25.551675,109.5,13094,0.0,-0.37,575.1,0,0],[41.963698,25.551683,110.8,12481,-0.02,-0.38,573.6,0,0],[41.963671,25.551691,112.3,12474,-0.12,-0.35,573.7,0,0],[41.963645,25.551698,113.4,12652,-0.4,-0.31,575.6,0,1],[41.963616,25.551706,114.4,13091,-0.62,-0.26,578.6,0,1],[41.963588,25.551715,115.5,13049,-1.08,-0.25,581.8,0,1],[41.96356,25.551723,116.0,13422,-1.28,-0.27,584.8,0,1],[41.963533,25.551735,116.9,13410,-1.55,-0.2,585.5,0,1],[41.963505,25.551745,118.3,13477,-1.6,-0.03,585.4,0,1],[41.963476,25.551758,118.0,13777,-1.82,0.21,583.9,0,1],[41.963448,25.551773,117.1,12663,-1.57,0.36,581.2,0,1],[41.963421,25.551788,116.0,12823,-1.5,0.44,572.8,0,1],[41.963395,25.551805,114.1,12373,-1.38,0.51,560.0,0,1],[41.96337,25.551823,112.3,12177,-1.32,0.55,542.5,0,1],[41.963345,25.551841,110.5,11918,-1.18,0.55,518.2,0,1],[41.96332,25.55186,108.2,11603,-1.26,0.55,495.1,0,1],[41.963296,25.55188,106.4,11452,-1.21,0.61,474.9,0,1],[41.963275,25.5519,104.6,11400,-1.15,0.59,458.3,0,1],[41.963253,25.551921,101.6,10700,-1.0,0.54,449.2,0,1],[41.963231,25.551943,101.0,11454,-0.84,0.51,442.4,0,1],[41.963213,25.551963,99.7,9980,-0.83,0.57,436.8,0,1],[41.963193,25.551986,97.1,10030,-0.69,0.52,430.6,0,1],[41.963175,25.552008,94.9,9696,-0.48,0.55,425.8,0,1],[41.963156,25.55203,94.2,10249,-0.29,0.6,420.2,0,1],[41.96314,25.552053,90.5,8806,-0.09,0.78,416.1,0,0],[41.963123,25.552075,87.8,9022,0.32,0.87,413.1,0,0],[41.963108,25.552096,85.1,8211,0.43,0.85,410.6,0,0],[41.963091,25.552116,81.2,8025,0.65,0.79,409.8,0,0],[41.963076,25.552135,79.9,9348,0.66,0.67,408.6,0,0],[41.963061,25.552153,77.8,9056,0.81,0.76,407.5,0,0],[41.963046,25.55217,75.2,9520,0.81,0.78,405.8,0,0],[41.96303,25.552185,71.8,10289,0.86,0.67,404.7,0,0],[41.963015,25.552198,69.5,10319,0.85,0.55,401.1,0,0],[41.962998,25.55221,68.0,10124,0.91,0.48,396.8,0,0],[41.962983,25.55222,65.9,9649,0.83,0.45,393.2,0,0],[41.962968,25.552228,64.3,9647,0.96,0.27,387.7,0,0],[41.962953,25.552235,63.1,9658,0.83,0.29,383.2,0,0],[41.962936,25.55224,62.9,10003,0.94,0.23,380.7,0,0],[41.962921,25.552243,61.1,9710,0.92,0.22,384.0,0,0],[41.962906,25.552245,60.5,9489,1.04,0.07,390.4,0,0],[41.962891,25.552246,60.5,9474,0.84,-0.02,401.2,0,0],[41.962876,25.552245,60.3,10343,1.03,-0.07,415.8,0,0],[41.962861,25.552243,60.6,9395,0.78,0.01,430.6,1,0],[41.962846,25.55224,61.2,10611,0.6,0.19,446.6,1,0],[41.962831,25.552235,60.1,8599,0.24,0.36,458.8,0,0],[41.962816,25.552228,58.5,8227,0.01,0.42,462.9,0,0],[41.962803,25.552221,57.3,8629,-0.39,0.31,459.6,0,1],[41.96279,25.552215,55.6,8674,-0.57,0.41,446.4,0,1],[41.962775,25.55221,55.1,8549,-0.64,0.32,429.1,0,1],[41.962761,25.552206,52.9,8383,-0.69,0.33,405.4,0,1],[41.962748,25.552205,52.4,8156,-0.75,0.29,384.7,0,1],[41.962735,25.552205,51.8,8210,-0.68,0.25,371.9,0,1],[41.962721,25.552205,50.0,7883,-0.73,0.24,362.2,0,1],[41.96271,25.552208,49.7,7665,-0.73,0.1,358.3,0,1],[41.962698,25.552211,49.2,7663,-0.71,0.09,361.2,0,1],[41.962685,25.552216,48.9,7892,-0.64,0.2,369.8,0,1],[41.962675,25.552223,48.7,7403,-0.76,0.2,382.7,0,1],[41.962663,25.552231,47.0,7250,-0.68,0.08,397.3,0,1],[41.962653,25.55224,47.9,9799,-0.68,-0.25,410.8,0,1],[41.962643,25.552248,49.4,11525,-0.73,-0.52,417.8,0,1],[41.962635,25.55226,51.2,10500,-0.8,-0.57,425.6,0,1],[41.962625,25.552271,53.7,11762,-0.75,-0.64,436.3,0,1],[41.962616,25.552285,55.4,11675,-0.82,-0.57,445.1,0,1],[41.962608,25.552298,57.9,12547,-0.91,-0.48,457.9,0,1],[41.9626,25.552315,59.6,12666,-0.89,-0.45,476.0,0,1],[41.962593,25.552331,60.4,10771,-0.91,-0.48,490.1,0,1],[41.962586,25.55235,63.5,12084,-0.99,-0.57,496.7,0,1],[41.96258,25.552368,65.5,12269,-1.01,-0.53,502.1,0,1],[41.962575,25.55239,67.2,12591,-1.1,-0.46,505.9,0,1],[41.96257,25.55241,69.0,13673,-1.17,-0.41,508.7,0,1],[41.962566,25.552433,70.3,13879,-1.22,-0.23,512.1,0,1],[41.962565,25.552455,71.5,13729,-1.18,-0.08,519.6,0,1],[41.962563,25.55248,71.4,12620,-1.17,0.08,525.1,0,1],[41.962563,25.552503,71.1,10312,-1.06,0.1,524.7,0,1],[41.962565,25.552528,70.6,10298,-0.96,0.15,512.4,0,1],[41.962566,25.552551,70.3,10289,-0.93,0.15,495.1,0,1],[41.96257,25.552575,69.4,10217,-0.86,0.24,469.5,0,1],[41.962573,25.552596,68.9,10238,-0.88,0.25,440.6,0,1],[41.962576,25.55262,67.7,10063,-0.9,0.27,419.1,0,1],[41.962583,25.552641,66.7,10025,-1.05,0.27,400.2,0,1],[41.962588,25.552661,65.9,10272,-1.02,0.16,385.1,0,1],[41.962595,25.552681,64.7,10393,-1.04,0.19,377.4,0,1],[41.962603,25.552701,65.2,10063,-1.12,0.15,373.7,0,1],[41.962613,25.552718,64.1,9831,-1.08,0.16,377.9,0,1],[41.962623,25.552736,63.3,9837,-0.9,0.01,385.3,0,1],[41.962635,25.552751,63.4,10131,-0.98,-0.03,397.8,0,1],[41.962646,25.552766,63.9,11734,-0.97,-0.1,410.3,0,1],[41.962658,25.55278,63.5,12021,-0.95,-0.13,422.8,0,1],[41.962671,25.552793,64.4,11158,-1.08,-0.35,439.3,0,1],[41.962685,25.552805,65.2,11827,-1.2,-0.49,457.2,0,1],[41.9627,25.552815,67.1,11465,-1.21,-0.5,473.7,0,1],[41.962715,25.552825,69.5,12101,-1.31,-0.54,492.9,0,1],[41.962731,25.552831,70.4,11693,-1.39,-0.49,506.3,0,1],[41.962748,25.55284,72.9,12285,-1.25,-0.58,513.6,0,1],[41.962766,25.552845,74.8,11716,-1.19,-0.6,519.8,0,1],[41.962785,25.552848,76.7,13280,-1.15,-0.5,523.6,0,1],[41.962805,25.552851,79.2,12212,-1.11,-0.51,526.4,0,1],[41.962825,25.552853,80.0,13458,-0.88,-0.5,529.5,0,1],[41.962845,25.552853,82.0,12355,-0.87,-0.63,533.4,0,1],[41.962865,25.552853,84.4,13371,-0.81,-0.66,535.7,0,1],[41.962885,25.552851,86.6,13495,-0.56,-0.49,539.1,0,1],[41.962906,25.55285,88.9,13195,-0.37,-0.16,542.0,0,1],[41.962928,25.552846,89.5,13553,-0.23,0.27,543.8,0,1],[41.962951,25.552843,88.2,12547,-0.1,0.54,544.6,0,0],[41.962973,25.552841,86.0,12458,0.02,0.67,538.7,0,0],[41.962995,25.552838,83.7,12126,-0.05,0.68,526.7,0,0],[41.963016,25.552836,81.0,11558,-0.07,0.68,506.7,0,0],[41.963036,25.552833,78.7,11293,-0.15,0.67,481.1,0,0],[41.963056,25.55283,76.4,11094,-0.2,0.68,457.5,0,0],[41.963076,25.552828,73.8,10824,-0.29,0.67,435.1,0,1],[41.963095,25.552825,71.4,9900,-0.34,0.62,418.2,0,1],[41.963113,25.552821,69.2,9680,-0.4,0.66,407.2,0,1],[41.96313,25.552818,67.1,8927,-0.42,0.71,397.1,0,1],[41.963146,25.552813,64.3,9433,-0.45,0.74,388.2,0,1],[41.963161,25.552808,61.6,10960,-0.46,0.77,382.7,0,1],[41.963176,25.552803,59.2,9980,-0.52,0.77,379.2,0,1],[41.963191,25.552796,56.0,9878,-0.55,0.73,377.4,0,1],[41.963205,25.55279,53.3,9454,-0.57,0.52,376.6,0,1],[41.963216,25.552781,51.4,9705,-0.63,0.32,376.6,0,1],[41.963228,25.552773,50.4,9383,-0.71,0.11,375.6,0,1],[41.963238,25.552765,49.8,10873,-0.7,0.15,372.9,0,1],[41.963248,25.552755,50.1,9823,-0.82,0.21,373.7,0,1],[41.963258,25.552743,48.7,9871,-0.88,0.21,382.5,0,1],[41.963266,25.55273,47.5,8898,-0.9,0.08,393.6,0,1],[41.963273,25.552716,48.1,10072,-0.92,0.08,405.3,0,1],[41.963278,25.552701,48.1,10013,-0.92,0.07,421.8,0,1],[41.963283,25.552686,47.0,9442,-0.88,0.02,435.7,0,1],[41.963286,25.552671,47.6,9459,-0.81,-0.13,447.1,0,1],[41.963288,25.552656,48.1,9598,-0.72,-0.1,457.7,0,1],[41.963288,25.55264,48.6,9193,-0.72,0.02,469.4,0,1],[41.963288,25.552623,48.6,10628,-0.64,0.05,480.6,0,1],[41.963288,25.552608,47.8,10133,-0.53,-0.06,488.2,0,1],[41.963286,25.552591,48.0,11185,-0.61,-0.11,493.9,0,1],[41.963283,25.552576,49.1,13140,-0.79,-0.21,500.0,0,1],[41.96328,25.552561,48.9,10826,-0.84,-0.35,506.8,0,1],[41.963275,25.552546,50.7,12520,-0.98,-0.54,512.8,0,1],[41.96327,25.552531,53.3,10926,-1.02,-0.65,520.5,0,1],[41.963261,25.552516,55.1,11070,-0.89,-0.72,528.0,0,1],[41.963251,25.552503,57.5,11035,-0.57,-0.68,532.8,0,1],[41.963241,25.552488,60.9,11166,-0.24,-0.37,534.3,0,1],[41.963231,25.552475,62.1,11033,0.11,0.05,534.3,1,0],[41.96322,25.55246,60.9,10418,0.39,0.25,531.3,0,0],[41.96321,25.552443,59.8,11191,0.62,0.31,520.7,0,0],[41.9632,25.552428,59.0,11033,0.72,0.35,503.4,0,0],[41.963191,25.552411,57.5,10758,0.8,0.41,485.2,0,0],[41.963183,25.552395,56.0,10452,0.8,0.43,459.7,0,0],[41.963178,25.552378,54.6,10107,0.75,0.39,434.1,0,0],[41.963173,25.55236,52.9,9746,0.71,0.37,416.2,0,0],[41.963168,25.552343,51.8,9495,0.65,0.24,399.0,0,0],[41.963166,25.552326,50.6,9454,0.71,0.23,385.6,0,0],[41.963163,25.55231,50.3,9513,0.66,0.16,376.6,0,0],[41.963163,25.552293,49.3,9878,0.76,0.19,370.6,0,0],[41.963163,25.552276,48.8,9213,0.76,0.07,373.0,0,0],[41.963165,25.55226,48.2,10000,0.86,-0.14,380.9,0,0],[41.963166,25.552243,48.5,9319,0.85,-0.34,396.9,1,0],[41.96317,25.552228,50.3,10500,0.87,-0.39,415.8,1,0],[41.963175,25.552213,51.8,10897,0.94,-0.43,433.1,1,0],[41.96318,25.552198,52.6,11378,0.92,-0.4,450.6,1,0],[41.963188,25.552183,55.0,12024,0.99,-0.53,466.5,1,0],[41.963195,25.552168,56.1,11709,0.92,-0.54,478.7,1,0],[41.963205,25.552155,58.3,12214,1.03,-0.64,492.5,1,0],[41.963215,25.552141,60.6,12282,1.0,-0.71,505.6,1,0],[41.963225,25.552128,62.8,12730,0.93,-0.65,516.2,1,0],[41.963238,25.552116,65.7,13006,0.89,-0.74,526.1,1,0],[41.963251,25.552105,67.4,12867,0.67,-0.66,533.2,1,0],[41.963265,25.552093,70.6,13498,0.47,-0.56,538.0,1,0],[41.96328,25.552083,72.7,13303,0.2,-0.12,540.5,1,0],[41.963296,25.552073,73.3,13461,0.16,0.29,541.1,1,0],[41.963313,25.552061,70.7,12412,-0.03,0.56,540.7,0,0],[41.96333,25.552051,68.5,11702,0.06,0.61,533.6,0,0],[41.963345,25.55204,66.2,10768,0.14,0.67,518.0,0,0],[41.96336,25.55203,64.2,11569,0.27,0.6,499.9,0,0],[41.963375,25.552021,61.3,11862,0.38,0.57,474.4,0,0],[41.96339,25.552013,59.8,12872,0.47,0.45,448.6,0,0],[41.963403,25.552005,58.1,12497,0.57,0.47,431.4,0,0],[41.963416,25.551998,56.5,12121,0.6,0.47,416.6,0,0],[41.963431,25.551993,54.8,12131,0.62,0.57,406.5,0,0],[41.963445,25.55199,53.0,11831,0.65,0.52,401.0,0,0],[41.963458,25.551986,50.4,11314,0.69,0.45,395.2,0,0],[41.96347,25.551986,50.3,10938,0.75,0.26,389.3,0,0],[41.963483,25.551986,49.2,10871,0.75,0.12,385.0,0,0],[41.963495,25.551988,48.7,10834,0.77,-0.13,381.1,0,0],[41.963506,25.551991,49.0,11242,0.76,-0.12,381.0,1,0],[41.963518,25.551996,50.5,12468,0.74,0.07,386.8,1,0],[41.96353,25.552003,48.6,11419,0.64,0.32,403.8,0,0],[41.96354,25.552011,46.9,10489,0.62,0.41,425.2,0,0],[41.96355,25.55202,45.7,10040,0.58,0.43,437.0,0,0],[41.963558,25.55203,44.2,9685,0.54,0.44,440.6,0,0],[41.963566,25.55204,42.2,9965,0.56,0.4,432.5,0,0],[41.963573,25.55205,40.9,9787,0.62,0.27,418.7,0,0],[41.96358,25.552061,39.9,9923,0.63,0.1,404.4,0,0],[41.963585,25.552073,39.2,9956,0.67,-0.13,400.1,0,0],[41.963588,25.552086,39.8,10452,0.72,-0.23,406.3,1,0],[41.96359,25.5521,41.2,10976,0.73,-0.22,421.7,1,0],[41.963591,25.552113,41.6,11158,0.79,-0.25,440.9,1,0],[41.963591,25.552126,42.0,10885,0.82,-0.35,457.6,1,0],[41.963591,25.552141,43.7,11691,0.88,-0.52,476.9,1,0],[41.963588,25.552155,45.2,11596,0.91,-0.57,492.5,1,0],[41.963585,25.55217,47.4,12528,0.91,-0.68,503.3,1,0],[41.96358,25.552183,49.6,12709,0.89,-0.56,514.1,1,0],[41.963575,25.552198,52.3,12628,0.82,-0.45,524.9,1,0],[41.963566,25.552213,53.2,13667,0.67,-0.44,533.5,1,0],[41.963558,25.552226,54.3,11494,0.53,-0.53,542.1,1,0],[41.96355,25.55224,58.2,12290,0.38,-0.53,543.7,1,0],[41.96354,25.552253,60.1,11061,0.13,-0.22,542.0,1,0],[41.963528,25.552266,61.2,11297,-0.04,0.02,539.0,0,0],[41.963518,25.552281,60.4,10580,-0.22,0.21,535.5,0,1],[41.963506,25.552295,59.8,10449,-0.4,0.16,529.5,0,1],[41.963496,25.55231,58.9,10814,-0.56,0.27,520.0,0,1],[41.963486,25.552325,58.6,10718,-0.66,0.25,502.9,0,1],[41.963478,25.55234,56.9,10697,-0.74,0.34,483.2,0,1],[41.96347,25.552356,56.2,10517,-0.77,0.37,456.4,0,1],[41.963461,25.552371,54.9,10343,-0.76,0.4,431.8,0,1],[41.963456,25.55239,52.9,10040,-0.77,0.38,415.9,0,1],[41.963451,25.552406,51.9,9981,-0.8,0.32,402.7,0,1],[41.963448,25.552423,50.8,9201,-0.75,0.31,395.5,0,1],[41.963446,25.55244,49.4,9289,-0.71,0.23,390.9,0,1],[41.963445,25.552456,48.5,9325,-0.72,0.15,387.8,0,1],[41.963445,25.552471,48.3,9146,-0.81,0.14,389.5,0,1],[41.963445,25.552488,47.7,9201,-0.72,0.06,394.7,0,1],[41.963446,25.552503,46.9,9322,-0.83,-0.11,405.1,0,1],[41.96345,25.55252,47.8,9555,-0.85,-0.26,423.3,0,1],[41.963455,25.552533,49.1,10422,-0.97,-0.37,441.0,0,1],[41.96346,25.552548,49.9,10838,-0.89,-0.36,460.1,0,1],[41.963466,25.552561,51.7,11516,-1.0,-0.46,476.6,0,1],[41.963473,25.552575,52.9,11634,-0.92,-0.42,487.4,0,1],[41.963483,25.552588,54.7,11952,-1.02,-0.46,496.1,0,1],[41.963493,25.5526,56.1,12165,-0.95,-0.47,503.4,0,1],[41.963503,25.552611,57.7,12922,-1.07,-0.49,509.1,0,1],[41.963515,25.552623,59.6,13152,-1.06,-0.55,515.0,0,1],[41.963528,25.552633,61.2,13250,-1.16,-0.59,519.1,0,1],[41.963541,25.552641,63.4,13608,-1.14,-0.6,522.7,0,1],[41.963556,25.55265,65.7,13562,-1.21,-0.54,525.2,0,1],[41.963571,25.552656,67.4,13507,-1.09,-0.57,528.2,0,1],[41.963588,25.552661,69.0,12597,-1.1,-0.51,530.4,0,1],[41.963605,25.552665,71.6,13404,-1.07,-0.5,529.5,0,1],[41.963623,25.552668,72.7,14067,-1.1,-0.27,529.1,0,1],[41.963641,25.55267,74.2,14464,-1.04,-0.32,529.8,0,1],[41.96366,25.55267,74.4,14130,-0.95,-0.4,531.4,0,1],[41.963678,25.552668,76.0,13979,-0.89,-0.41,535.6,0,1],[41.963696,25.552665,78.4,14167,-0.72,-0.41,541.5,0,1],[41.963716,25.552661,78.7,14454,-0.53,-0.44,546.4,0,1],[41.963735,25.552656,80.3,14238,-0.41,-0.6,551.3,0,1],[41.963755,25.552651,83.0,12145,-0.36,-0.66,553.1,0,1],[41.963775,25.552646,85.0,12520,-0.24,-0.58,555.2,0,1],[41.963795,25.552641,87.2,12956,-0.11,-0.56,559.1,0,0],[41.963816,25.552635,89.1,13309,-0.06,-0.55,562.4,0,0],[41.963838,25.55263,90.8,13617,0.07,-0.5,565.9,0,0],[41.96386,25.552623,92.9,13761,0.11,-0.34,568.4,1,0],[41.963883,25.552616,94.3,13934,0.11,-0.25,570.2,1,0],[41.963894,25.552614,94.3,13934,0.06,-0.26,570.2,0,0],[41.963906,25.552611,95.5,14167,0.05,-0.36,571.0,0,0],[41.96393,25.552605,97.0,14323,0.01,-0.35,571.7,0,0],[41.963953,25.5526,98.0,14468,0.0,-0.27,573.7,0,0],[41.963976,25.552593,99.1,14591,0.03,-0.22,577.6,0,0],[41.964001,25.552586,99.8,14698,0.04,-0.03,580.6,0,0],[41.964025,25.552581,100.2,14716,0.08,0.29,583.9,0,0],[41.96405,25.552575,99.3,14211,0.09,0.62,587.4,0,0],[41.964075,25.552568,96.6,13565,0.07,0.79,585.6,0,0],[41.9641,25.552563,93.5,13178,0.03,0.83,576.6,0,0],[41.964123,25.552556,90.8,12684,-0.05,0.84,557.9,0,0],[41.964145,25.552551,87.7,11755,-0.16,0.8,532.1,0,0],[41.964166,25.552546,84.5,11679,-0.21,0.79,506.6,0,1],[41.964188,25.552541,82.2,11259,-0.29,0.82,478.5,0,1],[41.964208,25.552536,79.2,10781,-0.36,0.85,456.8,0,1],[41.964228,25.55253,75.7,9786,-0.38,0.87,442.5,0,1],[41.964246,25.552525,73.1,9392,-0.41,0.88,429.6,0,1],[41.964265,25.552518,69.9,9379,-0.52,0.89,419.2,0,1],[41.964281,25.552511,66.3,9722,-0.53,0.84,413.8,0,1],[41.964298,25.552503,63.6,10216,-0.59,0.73,408.1,0,1],[41.964313,25.552496,60.9,10537,-0.61,0.69,405.5,0,1],[41.964328,25.552488,58.5,10500,-0.63,0.75,402.9,0,1],[41.964341,25.552478,56.2,9948,-0.61,0.76,402.1,0,1],[41.964353,25.552468,52.9,10321,-0.6,0.76,397.8,0,1],[41.964365,25.552458,50.4,10557,-0.59,0.54,393.1,0,1],[41.964375,25.552446,48.0,10708,-0.63,0.48,388.6,0,1],[41.964383,25.552435,47.4,10699,-0.63,0.31,383.5,0,1],[41.964391,25.552423,45.6,10795,-0.63,0.23,379.0,0,1],[41.964398,25.552411,45.0,10541,-0.7,0.06,376.5,0,1],[41.964403,25.552398,44.8,10885,-0.69,0.04,376.0,0,1],[41.964408,25.552385,44.9,10851,-0.7,-0.01,379.3,0,1],[41.964413,25.552371,44.5,10779,-0.73,0.11,389.6,0,1],[41.964415,25.552356,44.8,10522,-0.72,0.08,403.7,0,1],[41.964416,25.552341,43.7,10685,-0.63,0.13,415.8,0,1],[41.964418,25.552326,43.6,10312,-0.65,0.16,429.5,0,1],[41.964416,25.552313,43.3,10217,-0.65,0.24,438.0,0,1],[41.964415,25.552298,41.9,10249,-0.66,0.16,443.0,0,1],[41.964413,25.552285,41.0,10373,-0.7,-0.04,446.7,0,1],[41.964408,25.552271,41.5,10847,-0.75,-0.19,453.3,0,1],[41.964403,25.55226,42.2,11318,-0.73,-0.25,460.1,0,1],[41.964398,25.55225,42.9,12118,-0.74,-0.27,470.5,0,1],[41.96439,25.552238,44.1,12845,-0.73,-0.35,482.6,0,1],[41.964383,25.552228,45.0,13531,-0.76,-0.2,494.9,0,1],[41.964373,25.552218,46.5,13471,-0.68,-0.19,508.7,0,1],[41.964365,25.552211,46.1,13294,-0.74,-0.19,521.6,0,1],[41.964353,25.552203,46.9,10691,-0.74,-0.37,529.8,0,1],[41.964343,25.552198,48.4,12531,-0.74,-0.52,529.4,0,1],[41.964331,25.552193,49.9,12889,-0.71,-0.55,525.3,0,1],[41.96432,25.552188,52.3,13892,-0.85,-0.42,524.8,0,1],[41.964306,25.552186,54.2,13995,-0.84,-0.27,525.2,0,1],[41.964293,25.552185,54.3,13821,-0.79,-0.3,528.9,0,1],[41.964278,25.552185,55.1,13461,-0.86,-0.43,537.0,0,1],[41.964265,25.552186,57.5,13596,-0.86,-0.6,540.5,0,1],[41.964251,25.552188,59.0,14520,-0.81,-0.57,540.7,0,1],[41.964236,25.552191,61.6,14251,-0.75,-0.59,540.6,0,1],[41.964221,25.552198,63.5,14278,-0.73,-0.62,541.0,0,1],[41.964205,25.552205,65.2,13673,-0.7,-0.69,543.7,0,1],[41.96419,25.552211,68.1,12583,-0.64,-0.79,546.8,0,1],[41.964175,25.55222,70.7,13519,-0.61,-0.69,546.6,0,1],[41.964158,25.552228,73.5,13474,-0.53,-0.65,546.1,0,1],[41.964141,25.552238,75.3,13888,-0.51,-0.5,544.5,0,1],[41.964123,25.552248,77.5,14044,-0.35,-0.48,545.1,0,1],[41.964106,25.55226,78.7,14309,-0.24,-0.31,548.9,0,1],[41.964088,25.552271,80.3,14496,-0.05,-0.09,554.6,0,0],[41.964071,25.552283,80.7,14796,0.1,0.22,560.1,0,0],[41.964053,25.552296,79.6,13824,0.26,0.38,565.0,0,0],[41.964035,25.552308,77.9,13876,0.4,0.47,562.7,0,0],[41.964016,25.55232,76.6,13525,0.51,0.5,551.9,0,0],[41.964,25.55233,74.5,12995,0.52,0.58,531.3,0,0],[41.963981,25.55234,72.5,12889,0.54,0.55,509.1,0,0],[41.963965,25.552348,70.4,12575,0.53,0.55,479.0,0,0],[41.963948,25.552356,68.6,12048,0.49,0.58,454.3,0,0],[41.963931,25.552363,66.6,11811,0.52,0.58,439.1,0,0],[41.963915,25.552368,64.1,12165,0.61,0.57,427.1,0,0],[41.9639,25.552373,62.3,13189,0.68,0.56,421.1,0,0],[41.963883,25.552376,60.4,12947,0.71,0.56,418.4,0,0],[41.963868,25.55238,58.0,12698,0.77,0.46,415.7,0,0],[41.963853,25.55238,56.2,12325,0.75,0.36,413.0,0,0],[41.96384,25.552378,55.4,12360,0.7,0.41,410.2,0,0],[41.963826,25.552376,54.1,12065,0.67,0.5,405.7,0,0],[41.963811,25.552373,51.8,11878,0.68,0.54,402.8,0,0],[41.9638,25.552368,50.0,11316,0.63,0.45,401.7,0,0],[41.963788,25.552361,48.3,11290,0.65,0.41,400.7,0,0],[41.963776,25.552355,46.9,10820,0.63,0.41,400.4,0,0],[41.963766,25.552346,45.6,10107,0.64,0.32,398.7,0,0],[41.963756,25.552338,43.8,10013,0.68,0.21,396.3,0,0],[41.963748,25.552328,43.5,10685,0.73,0.0,394.2,0,0],[41.963741,25.552316,43.3,11527,0.75,-0.13,398.0,0,0],[41.963735,25.552305,43.8,11485,0.77,-0.23,410.8,1,0],[41.96373,25.552291,44.8,11705,0.74,-0.22,431.3,1,0],[41.963725,25.552278,45.6,11855,0.77,-0.25,452.5,1,0],[41.963721,25.552263,46.0,11956,0.79,-0.25,478.8,1,0],[41.96372,25.552248,47.4,12057,0.79,-0.31,501.2,1,0],[41.963718,25.552233,48.2,12394,0.82,-0.34,516.5,1,0],[41.963716,25.552216,49.2,12557,0.89,-0.32,531.5,1,0],[41.963718,25.5522,50.9,12944,0.85,-0.22,544.1,1,0],[41.96372,25.552183,51.5,13872,0.87,-0.18,553.5,1,0],[41.963723,25.552166,51.4,11273,0.97,-0.3,560.4,0,0],[41.963726,25.55215,53.5,11278,0.93,-0.41,557.8,1,0],[41.963731,25.552133,55.4,11732,0.98,-0.51,552.2,1,0],[41.963738,25.552118,56.4,11391,0.96,-0.48,545.9,1,0],[41.963746,25.552101,59.3,12445,0.87,-0.63,540.8,1,0],[41.963755,25.552086,60.9,12153,0.59,-0.66,540.4,1,0],[41.963765,25.552071,63.5,12722,0.41,-0.82,548.7,1,0],[41.963775,25.552056,66.2,13401,0.13,-0.7,558.6,1,0],[41.963786,25.55204,69.5,12679,0.14,-0.46,565.8,1,0],[41.963798,25.552025,70.8,13670,0.09,-0.3,572.1,0,0],[41.96381,25.552006,71.0,12442,0.32,-0.29,575.7,1,0],[41.963821,25.55199,73.2,12055,0.52,-0.23,573.1,1,0],[41.963835,25.551973,74.4,11829,0.8,-0.04,565.6,1,0],[41.963848,25.551955,74.0,10801,0.77,0.19,559.8,0,0],[41.963863,25.55194,73.6,10689,0.9,0.26,552.4,0,0],[41.963876,25.551923,72.3,10375,0.99,0.29,537.4,0,0],[41.963891,25.55191,71.1,10632,0.93,0.32,520.9,0,0],[41.963906,25.551898,70.4,10335,0.92,0.34,503.5,0,0],[41.963923,25.551886,68.8,10055,1.01,0.33,478.4,0,0],[41.963938,25.551876,67.4,10101,0.97,0.34,454.1,0,0],[41.963955,25.551868,66.8,9973,0.89,0.24,439.5,0,0],[41.96397,25.551863,65.1,9711,0.99,0.24,430.6,0,0],[41.963986,25.551856,65.0,9647,0.93,0.18,429.6,0,0],[41.964003,25.551853,64.4,9768,1.0,0.2,432.4,0,0],[41.964018,25.551851,63.3,9655,1.1,0.11,442.7,0,0],[41.964035,25.551851,62.8,9707,1.1,-0.05,456.6,0,0],[41.96405,25.551851,63.2,9887,1.14,-0.19,470.4,1,0],[41.964065,25.551855,63.7,10526,1.17,-0.2,486.2,1,0],[41.964081,25.55186,64.7,10528,1.15,-0.26,501.5,1,0],[41.964096,25.551865,65.2,10337,1.17,-0.3,510.7,1,0],[41.964111,25.551873,66.4,10867,1.1,-0.3,517.4,1,0],[41.964126,25.551883,67.8,10930,0.98,-0.06,520.2,1,0],[41.96414,25.551893,68.3,10814,0.77,0.24,521.7,1,0],[41.964155,25.551906,66.9,9741,0.44,0.46,523.4,0,0],[41.964168,25.55192,65.2,9303,0.07,0.47,519.6,0,0],[41.964181,25.551933,63.3,9212,-0.21,0.49,510.1,0,1],[41.964195,25.551946,61.8,9181,-0.47,0.5,492.7,0,1],[41.964206,25.551958,59.9,8866,-0.6,0.59,469.9,0,1],[41.96422,25.55197,57.9,8797,-0.66,0.53,446.9,0,1],[41.964233,25.55198,55.4,9641,-0.71,0.57,424.3,0,1],[41.964245,25.551988,54.2,9831,-0.66,0.44,407.1,0,1],[41.964258,25.551995,51.7,9713,-0.69,0.55,395.5,0,1],[41.964271,25.552,50.7,9357,-0.67,0.43,383.1,0,1],[41.964283,25.552001,48.4,10936,-0.62,0.47,372.8,0,1],[41.964296,25.552005,47.1,10489,-0.61,0.41,365.6,0,1],[41.964308,25.552005,45.6,10693,-0.63,0.41,358.0,0,1],[41.96432,25.552003,44.0,10197,-0.6,0.41,352.3,0,1],[41.96433,25.552001,42.7,10033,-0.65,0.38,348.1,0,1],[41.964341,25.551998,41.2,9858,-0.63,0.28,344.4,0,1],[41.96435,25.551993,39.9,9575,-0.67,0.09,341.4,0,1],[41.96436,25.551986,39.6,9620,-0.71,-0.09,341.6,0,1],[41.964368,25.551978,40.2,10727,-0.71,-0.25,348.5,0,1],[41.964375,25.55197,40.8,11503,-0.69,-0.34,364.7,0,1],[41.964381,25.55196,42.2,12703,-0.73,-0.45,383.8,0,1],[41.964388,25.55195,43.7,12856,-0.72,-0.36,412.3,0,1],[41.964393,25.551936,45.5,13071,-0.7,-0.19,443.2,0,1],[41.964398,25.551925,45.9,12787,-0.7,-0.12,467.1,0,1],[41.964403,25.55191,45.6,10013,-0.78,-0.08,486.7,0,1],[41.964406,25.551895,47.5,9551,-0.77,-0.2,491.2,0,1],[41.964408,25.55188,47.4,9044,-0.72,-0.15,488.8,0,1],[41.96441,25.551863,48.4,8999,-0.76,-0.31,483.3,0,1],[41.964408,25.551848,49.0,9136,-0.8,-0.36,477.1,0,1],[41.964408,25.551831,50.6,9287,-0.76,-0.5,476.7,0,1],[41.964406,25.551815,52.1,9912,-0.72,-0.35,485.2,0,1],[41.964403,25.551798,54.2,10373,-0.81,-0.25,494.2,0,1],[41.964398,25.551781,54.0,10568,-0.74,-0.22,499.0,0,1],[41.964393,25.551765,54.5,11047,-0.78,-0.19,502.3,0,1],[41.964388,25.551748,56.3,11344,-0.86,-0.2,501.9,0,1],[41.96438,25.551733,55.8,11365,-0.94,-0.16,502.3,0,1],[41.964373,25.551716,56.4,11536,-0.91,-0.33,503.2,0,1],[41.964363,25.551701,57.8,12583,-0.99,-0.48,505.8,0,1],[41.964353,25.551688,59.2,12698,-0.99,-0.49,510.6,0,1],[41.964343,25.551675,61.4,13449,-0.97,-0.42,518.9,0,1],[41.964331,25.551661,62.9,13553,-0.99,-0.29,526.1,0,1],[41.964318,25.55165,63.6,13374,-1.03,-0.36,532.2,0,1],[41.964305,25.551638,64.4,11476,-1.17,-0.34,537.6,0,1],[41.96429,25.55163,67.4,10344,-1.1,-0.45,534.8,0,1],[41.964275,25.55162,67.9,10938,-1.05,-0.36,529.6,0,1],[41.964258,25.551613,70.3,10932,-1.04,-0.45,523.1,0,1],[41.964241,25.551606,71.6,10938,-1.0,-0.44,516.1,0,1],[41.964225,25.551601,73.1,11148,-0.8,-0.53,512.1,0,1],[41.964206,25.551596,74.9,11560,-0.87,-0.52,513.3,0,1],[41.964188,25.551593,77.1,11583,-0.83,-0.52,515.2,0,1],[41.96417,25.55159,78.5,11799,-0.82,-0.49,517.4,0,1],[41.96415,25.551586,80.3,12185,-0.94,-0.48,520.9,0,1],[41.96413,25.551586,82.2,12725,-0.95,-0.46,525.0,0,1],[41.96411,25.551585,83.5,13708,-1.06,-0.39,529.0,0,1],[41.964088,25.551586,85.1,13186,-1.08,-0.39,534.3,0,1],[41.964068,25.551588,86.2,13953,-1.13,-0.38,539.1,0,1],[41.964046,25.551591,87.5,13540,-0.87,-0.51,541.8,0,1],[41.964025,25.551595,89.0,13901,-0.73,-0.51,545.0,0,1],[41.964003,25.5516,91.5,13507,-0.45,-0.46,546.3,0,1],[41.963981,25.551606,92.8,13911,-1.14,-0.3,547.8,0,1],[41.963958,25.551613,93.8,13982,-0.2,-0.19,549.5,0,0],[41.963917,25.551624,94.7,12828,-0.12,-0.03,551.7,0,0]],"chart":[[0.0,98.3,12591,0.136],[7.0,103.1,13066,0.236],[15.8,107.3,13483,0.167],[24.9,110.8,12481,0.145],[34.2,114.4,13091,0.452],[43.7,116.9,13410,2.443],[53.7,117.1,12663,2.595],[63.3,112.3,12177,2.045],[72.8,106.4,11452,1.836],[81.7,101.0,11454,0.966],[90.0,94.9,9696,0.533],[98.0,87.8,9022,0.859],[105.2,79.9,9348,0.885],[111.8,71.8,10289,1.188],[117.7,65.9,9649,0.891],[123.2,62.9,10003,0.936],[128.3,60.5,9474,0.706],[133.3,61.2,10611,0.396],[138.3,57.3,8629,0.248],[143.2,52.9,8383,0.585],[147.6,50.0,7883,0.59],[151.7,48.9,7892,0.45],[155.8,47.9,9799,0.525],[159.9,53.7,11762,0.972],[164.5,59.6,12666,0.995],[169.4,65.5,12269,1.301],[175.0,70.3,13879,1.541],[180.8,71.1,10312,1.134],[186.8,69.4,10217,0.797],[192.5,66.7,10025,1.175],[198.0,65.2,10063,1.277],[203.4,63.4,10131,0.961],[208.7,64.4,11158,1.289],[214.3,69.5,12101,2.008],[220.2,74.8,11716,1.776],[226.8,80.0,13458,1.024],[233.5,86.6,13495,0.554],[240.9,88.2,12547,0.302],[248.1,81.0,11558,0.467],[254.8,73.8,10824,0.533],[260.9,67.1,8927,0.68],[266.2,59.2,9980,0.863],[271.0,51.4,9705,0.499],[275.2,50.1,9823,0.716],[279.4,48.1,10072,0.853],[283.4,47.6,9459,0.673],[287.4,48.6,10628,0.412],[291.4,49.1,13140,0.668],[295.4,53.3,10926,1.463],[300.2,60.9,11166,0.195],[305.3,59.8,11191,0.481],[310.2,56.0,10452,0.825],[314.9,51.8,9495,0.48],[319.1,49.3,9878,0.614],[323.2,48.5,9319,0.838],[327.2,52.6,11378,1.006],[331.8,58.3,12214,1.47],[336.7,65.7,13006,1.34],[342.1,72.7,13303,0.054],[348.3,68.5,11702,0.376],[353.9,61.3,11862,0.469],[358.8,56.5,12121,0.581],[363.6,50.4,11314,0.679],[367.7,48.7,10834,0.61],[371.8,48.6,11419,0.512],[375.6,44.2,9685,0.485],[379.2,39.9,9923,0.407],[382.6,41.2,10976,0.581],[386.0,43.7,11691,1.045],[389.7,49.6,12709,1.106],[394.1,54.3,11494,0.562],[398.8,61.2,11297,0.002],[403.9,58.9,10814,0.387],[408.7,56.2,10517,0.73],[413.4,51.9,9981,0.742],[417.6,48.5,9325,0.541],[421.5,46.9,9322,0.701],[425.5,49.9,10838,0.922],[429.7,54.7,11952,1.252],[434.3,59.6,13152,1.426],[439.4,65.7,13562,1.756],[445.0,71.6,13404,1.395],[451.1,74.4,14130,1.062],[457.4,78.7,14454,0.475],[464.1,85.0,12520,0.394],[471.2,90.8,13617,0.255],[477.6,94.3,13934,0.071],[484.2,98.0,14468,0.073],[492.4,100.2,14716,0.09],[500.9,93.5,13178,0.69],[508.3,84.5,11679,0.668],[515.4,75.7,9786,0.901],[521.5,66.3,9722,0.986],[527.0,58.5,10500,0.959],[531.8,50.4,10557,0.64],[535.9,45.6,10795,0.45],[539.6,44.9,10851,0.49],[543.4,43.7,10685,0.414],[547.0,41.9,10249,0.461],[550.4,42.2,11318,0.595],[553.9,45.0,13531,0.618],[557.8,46.9,10691,0.684],[561.7,52.3,13892,0.899],[566.4,55.1,13461,0.924],[571.1,61.6,14251,0.911],[576.5,68.1,12583,1.034],[582.4,75.3,13888,0.51],[588.9,80.3,14496,0.011],[595.5,77.9,13876,0.381],[602.1,72.5,12889,0.594],[607.9,66.6,11811,0.607],[613.4,60.4,12947,0.818],[618.2,55.4,12360,0.658],[622.8,50.0,11316,0.599],[627.0,45.6,10107,0.512],[630.8,43.3,11527,0.579],[634.4,45.6,11855,0.655],[638.2,48.2,12394,0.788],[642.4,51.5,13872,0.789],[646.7,55.4,11732,1.22],[651.4,60.9,12153,0.784],[656.6,69.5,12679,0.231],[662.2,73.2,12055,0.323],[668.5,73.6,10689,0.878],[674.4,70.4,10335,0.962],[680.4,66.8,9973,0.85],[685.9,64.4,9768,1.04],[691.2,63.2,9887,1.336],[696.4,65.2,10337,1.459],[701.8,68.3,10814,0.65],[707.5,63.3,9212,0.284],[712.8,57.9,8797,0.717],[717.5,51.7,9713,0.779],[721.8,47.1,10489,0.54],[725.6,42.7,10033,0.567],[729.2,39.6,9620,0.512],[732.4,42.2,12703,0.735],[735.9,45.9,12787,0.504],[739.8,47.4,9044,0.541],[743.9,50.6,9287,0.828],[748.2,54.0,10568,0.596],[752.6,55.8,11365,0.909],[757.5,59.2,12698,1.22],[762.5,63.6,13374,1.19],[767.9,67.9,10938,1.232],[773.7,73.1,11148,0.921],[779.9,78.5,11799,0.912],[786.6,83.5,13708,1.276],[793.7,87.5,13540,1.017],[801.0,92.8,13911,1.39]]}};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let LAP_NAMES=Object.keys(RAW);
+const BASE_LAPS=[...LAP_NAMES];
+const EXTRA_COLORS=['#ff9f0a','#bf5af2','#ff375f','#5ac8fa','#30d158','#ffd60a'];
+const COLORS={};
+LAP_NAMES.forEach((n,i)=>{COLORS[n]=['#ff453a','#0a84ff','#00e864'][i]||EXTRA_COLORS[i-3]||'#aaa';});
+
+let activeLap='Lap 12';
+let teleMode='speed';
+let overlayLaps={};LAP_NAMES.forEach(n=>overlayLaps[n]=true);
+// Per-map lap visibility (for the dedicated map tab)
+let mapVisLaps={};LAP_NAMES.forEach(n=>mapVisLaps[n]=true);
+let deltaRef='Lap 11';
+let showHeat=true;     // speed heatmap on main map
+let perspMode='top';   // 'top' | 'iso'
+let ghostIdx=0;
+let playAnim=null;
+let teleChartInst=null,gfChartInst=null,deltaChartInst=null;
+
+// ══════════════════════════════════════════
+// MAP ZOOM/PAN
+// ══════════════════════════════════════════
+const MAP_STATE={};
+function initMapState(id){
+  if(!MAP_STATE[id])MAP_STATE[id]={zoom:1,panX:0,panY:0,dragging:false,lastX:0,lastY:0,lastD:0};
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function fmt(s){if(isNaN(s)||s==null)return'—';const m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r.toFixed(1);}
+function bestTime(){return Math.min(...LAP_NAMES.map(n=>RAW[n].lap_time_s));}
+function fmtDelta(n){const d=RAW[n].lap_time_s-bestTime();return d<.005?'BEST':(d>0?'+':'')+d.toFixed(1)+'s';}
+function lapColor(n){return COLORS[n]||'#aaa';}
+function clsOf(n){const d=RAW[n].lap_time_s-bestTime();return d<.005?'BEST':d>3?'SLOW':'+'+d.toFixed(1)+'s';}
+function clsColor(n){const d=RAW[n].lap_time_s-bestTime();return d<.005?'#00e864':d>3?'#ff453a':'#ffd60a';}
+
+// ══════════════════════════════════════════
+// GPS PROJECTION
+// ══════════════════════════════════════════
+function getGPSBounds(){
+  const allLat=LAP_NAMES.flatMap(n=>RAW[n].ghost.map(p=>p[0]));
+  const allLon=LAP_NAMES.flatMap(n=>RAW[n].ghost.map(p=>p[1]));
+  return{minLat:Math.min(...allLat),maxLat:Math.max(...allLat),
+         minLon:Math.min(...allLon),maxLon:Math.max(...allLon)};
+}
+let GPS_BOUNDS=getGPSBounds();
+
+// Top-down projection
+function proj(lat,lon,W,H,pad,b){
+  const {minLat,maxLat,minLon,maxLon}=b||GPS_BOUNDS;
+  return{x:pad+(lon-minLon)/(maxLon-minLon)*(W-2*pad),
+         y:H-pad-(lat-minLat)/(maxLat-minLat)*(H-2*pad)};
+}
+
+// Isometric-style pseudo-3D projection (rotate 30deg, shear)
+function projIso(lat,lon,W,H,pad,b){
+  const {minLat,maxLat,minLon,maxLon}=b||GPS_BOUNDS;
+  const nx=(lon-minLon)/(maxLon-minLon||1);
+  const ny=(lat-minLat)/(maxLat-minLat||1);
+  // rotate 30°, compress y to 60%
+  const ang=Math.PI/6;
+  const cos=Math.cos(ang),sin=Math.sin(ang);
+  const rx=nx*cos-ny*sin;
+  const ry=(nx*sin+ny*cos)*0.55;
+  // fit into canvas
+  const margin=pad+20;
+  const scaleX=W-2*margin;const scaleY=H-2*margin;
+  return{x:margin+rx*scaleX*0.85+scaleX*0.08,
+         y:H-margin-ry*scaleY};
+}
+
+function projActive(lat,lon,W,H,pad,b){
+  return perspMode==='iso'?projIso(lat,lon,W,H,pad,b):proj(lat,lon,W,H,pad,b);
+}
+
+// Speed → colour (red→yellow→green)
+function speedColor(spd,minS,maxS,alpha){
+  const t=Math.max(0,Math.min(1,(spd-minS)/(maxS-minS||1)));
+  let r,g;
+  if(t<.5){r=255;g=Math.round(t*2*220);}
+  else{r=Math.round((1-t)*2*255);g=210;}
+  return`rgba(${r},${g},0,${alpha||.9})`;
+}
+
+// ══════════════════════════════════════════
+// ZOOMABLE MAP ENGINE
+// ══════════════════════════════════════════
+function setupMap(vpId,drawFn){
+  const vp=document.getElementById(vpId);if(!vp||vp._mapReady)return;
+  vp._mapReady=true;vp._drawFn=drawFn;
+  initMapState(vpId);const st=MAP_STATE[vpId];
+  const cvs=document.createElement('canvas');vp.appendChild(cvs);vp._canvas=cvs;
+
+  function resize(){
+    const W=vp.offsetWidth||300,H=vp.offsetHeight||240;
+    const dpr=window.devicePixelRatio||1;
+    cvs.width=W*dpr;cvs.height=H*dpr;cvs.style.width=W+'px';cvs.style.height=H+'px';
+    vp._W=W;vp._H=H;vp._dpr=dpr;repaint();
+  }
+  function repaint(){
+    if(!vp._W)return;
+    const ctx=cvs.getContext('2d');
+    ctx.save();ctx.scale(vp._dpr,vp._dpr);
+    ctx.clearRect(0,0,vp._W,vp._H);
+    ctx.translate(vp._W/2+st.panX,vp._H/2+st.panY);
+    ctx.scale(st.zoom,st.zoom);
+    ctx.translate(-vp._W/2,-vp._H/2);
+    drawFn(ctx,vp._W,vp._H);
+    ctx.restore();
+  }
+  vp._repaint=repaint;
+
+  // Mouse
+  vp.addEventListener('mousedown',e=>{st.dragging=true;st.lastX=e.clientX;st.lastY=e.clientY;});
+  window.addEventListener('mousemove',e=>{
+    if(!st.dragging)return;
+    st.panX+=e.clientX-st.lastX;st.panY+=e.clientY-st.lastY;
+    st.lastX=e.clientX;st.lastY=e.clientY;repaint();
+  });
+  window.addEventListener('mouseup',()=>st.dragging=false);
+
+  // Touch
+  vp.addEventListener('touchstart',e=>{
+    if(e.touches.length===1){st.dragging=true;st.lastX=e.touches[0].clientX;st.lastY=e.touches[0].clientY;}
+    if(e.touches.length===2)st.lastD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    e.preventDefault();
+  },{passive:false});
+  vp.addEventListener('touchmove',e=>{
+    if(e.touches.length===1&&st.dragging){
+      st.panX+=e.touches[0].clientX-st.lastX;st.panY+=e.touches[0].clientY-st.lastY;
+      st.lastX=e.touches[0].clientX;st.lastY=e.touches[0].clientY;repaint();
+    }
+    if(e.touches.length===2){
+      const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      if(st.lastD){st.zoom=Math.max(.25,Math.min(14,st.zoom*d/st.lastD));repaint();}
+      st.lastD=d;
+    }
+    e.preventDefault();
+  },{passive:false});
+  vp.addEventListener('touchend',()=>{st.dragging=false;st.lastD=0;});
+  vp.addEventListener('wheel',e=>{
+    e.preventDefault();
+    st.zoom=Math.max(.25,Math.min(14,st.zoom*(e.deltaY>0?.84:1.19)));
+    repaint();
+  },{passive:false});
+
+  resize();new ResizeObserver(resize).observe(vp);
+}
+
+function mapZoom(id,f){const st=MAP_STATE[id];if(!st)return;st.zoom=Math.max(.25,Math.min(14,st.zoom*f));repaintMap(id);}
+function mapReset(id){const st=MAP_STATE[id];if(!st)return;st.zoom=1;st.panX=0;st.panY=0;repaintMap(id);}
+function repaintMap(id){const vp=document.getElementById(id);if(vp&&vp._repaint)vp._repaint();}
+
+// ══════════════════════════════════════════
+// DRAW BASE — shared renderer
+// ══════════════════════════════════════════
+function drawBase(ctx,W,H,lapsToRender,opts){
+  const b=GPS_BOUNDS;const pad=22;
+  const doHeat=opts?.heat??false;
+  const heatLap=opts?.heatLap??activeLap;
+  const ghostA=opts?.ghostA;const ghostB=opts?.ghostB;
+  const lapA=opts?.lapA;const lapB=opts?.lapB;
+
+  // Subtle grid
+  ctx.strokeStyle='rgba(255,255,255,.02)';ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // If ISO mode draw ground plane hint
+  if(perspMode==='iso'){
+    ctx.strokeStyle='rgba(255,255,255,.04)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+  }
+
+  // Shadow halos for each visible lap
+  lapsToRender.forEach(name=>{
+    if(!RAW[name])return;
+    const pts=RAW[name].ghost;
+    ctx.beginPath();
+    pts.forEach((p,i)=>{const pp=projActive(p[0],p[1],W,H,pad,b);i===0?ctx.moveTo(pp.x,pp.y):ctx.lineTo(pp.x,pp.y);});
+    ctx.strokeStyle=lapColor(name)+'1a';ctx.lineWidth=12;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+  });
+
+  // Speed heatmap OR solid lines
+  if(doHeat&&RAW[heatLap]){
+    const pts=RAW[heatLap].ghost;
+    const spds=pts.map(p=>p[2]);
+    const minS=Math.min(...spds),maxS=Math.max(...spds);
+    for(let i=1;i<pts.length;i++){
+      const p0=projActive(pts[i-1][0],pts[i-1][1],W,H,pad,b);
+      const p1=projActive(pts[i][0],pts[i][1],W,H,pad,b);
+      ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);
+      ctx.strokeStyle=speedColor((pts[i-1][2]+pts[i][2])/2,minS,maxS);
+      ctx.lineWidth=perspMode==='iso'?5:4;ctx.lineCap='round';ctx.stroke();
+    }
+    // other laps faint
+    lapsToRender.filter(n=>n!==heatLap).forEach(name=>{
+      if(!RAW[name])return;
+      const pts=RAW[name].ghost;
+      ctx.beginPath();pts.forEach((p,i)=>{const pp=projActive(p[0],p[1],W,H,pad,b);i===0?ctx.moveTo(pp.x,pp.y):ctx.lineTo(pp.x,pp.y);});
+      ctx.strokeStyle=lapColor(name)+'55';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+    });
+  } else {
+    lapsToRender.forEach(name=>{
+      if(!RAW[name])return;
+      const pts=RAW[name].ghost;
+      ctx.beginPath();pts.forEach((p,i)=>{const pp=projActive(p[0],p[1],W,H,pad,b);i===0?ctx.moveTo(pp.x,pp.y):ctx.lineTo(pp.x,pp.y);});
+      ctx.strokeStyle=lapColor(name);ctx.lineWidth=name===activeLap?2.5:1.8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+    });
+  }
+
+  // S/F line
+  const sfLap=LAP_NAMES[0];
+  if(RAW[sfLap]){
+    const sf=projActive(RAW[sfLap].ghost[0][0],RAW[sfLap].ghost[0][1],W,H,pad,b);
+    ctx.strokeStyle='#ffd60a';ctx.lineWidth=3.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(sf.x-2,sf.y-11);ctx.lineTo(sf.x-2,sf.y+11);ctx.stroke();
+    ctx.fillStyle='#ffd60a';ctx.font='bold 8.5px monospace';
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('S/F',sf.x+4,sf.y);
+  }
+
+  // ISO mode label
+  if(perspMode==='iso'){
+    ctx.fillStyle='rgba(255,255,255,.2)';ctx.font='9px monospace';
+    ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText('ISO VIEW',W-pad,pad);
+  }
+
+  // Ghost karts
+  if(ghostA){
+    [[ghostA,lapColor(lapA||LAP_NAMES[0]),'A'],[ghostB,lapColor(lapB||LAP_NAMES[1]),'B']].forEach(([pt,col,lbl])=>{
+      if(!pt)return;
+      const pp=projActive(pt[0],pt[1],W,H,pad,b);
+      const grd=ctx.createRadialGradient(pp.x,pp.y,0,pp.x,pp.y,18);
+      grd.addColorStop(0,col+'66');grd.addColorStop(1,col+'00');
+      ctx.beginPath();ctx.arc(pp.x,pp.y,18,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();
+      ctx.beginPath();ctx.arc(pp.x,pp.y,8,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+      ctx.fillStyle='#000';ctx.font='bold 8px monospace';
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lbl,pp.x,pp.y);
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    });
+  }
+}
+
+// Draw functions per map
+function drawMainMap(ctx,W,H){
+  const vis=LAP_NAMES.filter(n=>mapVisLaps[n]);
+  drawBase(ctx,W,H,vis,{heat:showHeat,heatLap:activeLap});
+}
+function drawGhostMap(ctx,W,H){
+  const a=document.getElementById('ghostA')?.value||LAP_NAMES[0];
+  const b=document.getElementById('ghostB')?.value||LAP_NAMES[1]||LAP_NAMES[0];
+  const pA=RAW[a]?.ghost||[];const pB=RAW[b]?.ghost||[];
+  const iA=Math.min(Math.floor(ghostIdx/100*(pA.length-1)),pA.length-1);
+  const iB=Math.min(Math.floor(ghostIdx/100*(pB.length-1)),pB.length-1);
+  drawBase(ctx,W,H,[a,b],{ghostA:pA[iA],ghostB:pB[iB],lapA:a,lapB:b,heat:false});
+}
+
+// ══════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════
+function switchTab(id){
+  // Drive bottom tab bar
+  document.querySelectorAll('.bar-tab').forEach(function(t){
+    t.classList.toggle('active', t.id==='btab-'+id);
+  });
+  // Swap panels
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  var p=document.getElementById('panel-'+id);
+  if(!p)return;
+  p.classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+  // Per-tab setup
+  if(id==='overview'){setupMap('mainMap',drawMainMap);repaintMap('mainMap');renderLapList();}
+  if(id==='telemetry'){
+    renderTeleChart();renderGfChart();renderDeltaChart();
+    if(!document.getElementById('teleMap')||!document.getElementById('teleMap')._mapReady)
+      setupMap('teleMap',drawTeleMap);
+    repaintMap('teleMap');
+  }
+  if(id==='map'){
+    if(!document.getElementById('mainMap')||!document.getElementById('mainMap')._mapReady)
+      setupMap('mainMap',drawMainMap);
+    repaintMap('mainMap');renderMapLapToggles();
+  }
+  if(id==='ghost'){
+    if(!document.getElementById('ghostMap')||!document.getElementById('ghostMap')._mapReady)
+      setupMap('ghostMap',drawGhostMap);
+    repaintMap('ghostMap');updateGhostHUD();
+  }
+  if(id==='insights')renderInsights();
+  if(id==='import'){
+    var b=document.getElementById('importBadge');
+    var bt=document.getElementById('btab-import');
+    if(b)b.style.display='none';
+    if(bt)bt.classList.remove('badged');
+  }
+}
+
+// ══════════════════════════════════════════
+// PERSPECTIVE TOGGLE
+// ══════════════════════════════════════════
+function togglePersp(){
+  perspMode=perspMode==='top'?'iso':'top';
+  const t=document.getElementById('togPersp');
+  if(perspMode==='iso'){t.className='tog on yl';t.textContent='⟁ ISO View';}
+  else{t.className='tog on gn';t.textContent='⊤ Top View';}
+  repaintMap('mainMap');repaintMap('ghostMap');
+}
+
+// ══════════════════════════════════════════
+// HEAT MAP TOGGLE
+// ══════════════════════════════════════════
+function toggleHeat(){
+  showHeat=!showHeat;
+  const t=document.getElementById('togHeat');
+  t.className='tog'+(showHeat?' on bl':'');t.textContent='⚡ Speed Map';
+  document.getElementById('mainHmScale').style.opacity=showHeat?'1':'.3';
+  repaintMap('mainMap');
+}
+
+// ══════════════════════════════════════════
+// MAP LAP TOGGLES (dedicated map panel)
+// ══════════════════════════════════════════
+function renderMapLapToggles(){
+  // Footer lap chips on the map toolbar
+  const footer=document.getElementById('mainMapFooter');
+  if(footer){
+    footer.innerHTML='';
+    LAP_NAMES.forEach(name=>{
+      const vis=mapVisLaps[name];
+      const el=document.createElement('div');
+      el.className='ml'+(vis?'':' lap-hidden');
+      el.onclick=()=>toggleMapLap(name);
+      el.innerHTML=`<div class="ml-dot" style="background:${lapColor(name)}"></div><span class="ml-name">${name}</span>`;
+      footer.appendChild(el);
+    });
+    const hm=document.getElementById('mainHmScale');
+    if(hm)footer.appendChild(hm);
+  }
+
+  // Detailed lap rows in the card below the map
+  const el2=document.getElementById('mapLapToggles');
+  if(!el2)return;
+  el2.innerHTML=LAP_NAMES.map(name=>{
+    const d=RAW[name];const c=lapColor(name);const vis=mapVisLaps[name];
+    const dc=clsColor(name);
+    return`<div class="map-lap-row${vis?'':' hidden-lap'}" onclick="toggleMapLap('${name}')">
+      <div class="map-lap-dot" style="background:${c}"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;letter-spacing:-.2px;display:flex;align-items:baseline;gap:7px">
+          ${name}
+          <span style="font-size:12px;color:${c};font-family:var(--mono);font-weight:700">${fmt(d.lap_time_s)}</span>
+          <span style="font-size:10px;color:${dc};font-family:var(--mono);font-weight:600">${fmtDelta(name)}</span>
+        </div>
+        <div style="font-size:9.5px;color:var(--sub);font-family:var(--mono);margin-top:2px">
+          ${(d.max_speed||0).toFixed(1)} km/h · ${(d.max_rpm||0).toLocaleString()} RPM · EGT ${(d.avg_egt||0).toFixed(0)}°C
+        </div>
+      </div>
+      <div class="map-lap-on" style="color:${vis?'var(--green)':'var(--sub)'}">${vis?'●':'○'}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleMapLap(name){
+  mapVisLaps[name]=!mapVisLaps[name];
+  renderMapLapToggles();
+  repaintMap('mainMap');
+}
+
+// ══════════════════════════════════════════
+// LAP PILLS
+// ══════════════════════════════════════════
+function renderLapPills(cid,fn){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML=LAP_NAMES.map(name=>{
+    const d=RAW[name];const c=lapColor(name);const isA=name===activeLap;
+    return`<div class="pill${isA?' active':''}" onclick="${fn}('${name}')" style="border-color:${isA?c:'var(--dim)'};color:${c}">
+      <div class="p-num" style="color:${isA?c:'var(--sub)'}">${name.toUpperCase()}</div>
+      <div class="p-time" style="color:${isA?c:'var(--white)'}">${fmt(d.lap_time_s)}</div>
+      <div class="p-delta" style="color:${c}">${fmtDelta(name)}</div>
+      <div class="p-bar" style="background:${isA?c:'var(--dim)'}"></div>
+    </div>`;
+  }).join('');
+}
+function renderAllPills(){
+  renderLapPills('ovPills','selectLap');
+  renderLapPills('telePills','selectLap');
+}
+
+// ══════════════════════════════════════════
+// LAP LIST
+// ══════════════════════════════════════════
+function renderLapList(){
+  const el=document.getElementById('lapList');if(!el)return;
+  el.innerHTML=LAP_NAMES.map(name=>{
+    const d=RAW[name];const c=lapColor(name);const cc=clsColor(name);const sel=name===activeLap;
+    return`<div class="ll-row${sel?' sel':''}" onclick="selectLap('${name}')">
+      <span class="ll-n" style="color:${c}">${name.replace('Lap ','')}</span>
+      <span class="ll-t">${fmt(d.lap_time_s)}</span>
+      <span class="ll-d" style="color:${cc}">${fmtDelta(name)}</span>
+      <span class="ll-s">${(d.max_speed||0).toFixed(1)}</span>
+      <span><span class="ll-b" style="color:${cc};background:${cc}20">${clsOf(name)}</span></span>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// SELECT LAP
+// ══════════════════════════════════════════
+function selectLap(name){
+  if(!RAW[name])return;
+  activeLap=name;
+  renderAllPills();renderLapList();updateSectorChips();
+  const d=RAW[name];
+  const g=id=>document.getElementById(id);
+  g('tele-ref').textContent=`${name} · ${fmt(d.lap_time_s)}`;
+  g('ov-egt').textContent=(d.avg_egt||0).toFixed(0)+'°';
+  g('ov-rpm').textContent=(d.max_rpm||0).toLocaleString();
+  g('ov-brk').textContent=Math.abs(d.min_gfx||0).toFixed(2)+'g';
+  g('ov-acc').textContent=(d.max_gfx||0).toFixed(2)+'g';
+  g('ov-topspd').textContent=(d.max_speed||0).toFixed(1);
+  g('ov-dist').textContent=Math.round(d.total_dist_m||0)+'m';
+  g('ov-best').textContent=fmt(bestTime());
+  repaintMap('mainMap');repaintMap('ghostMap');
+  if(teleChartInst)renderTeleChart();
+  if(gfChartInst)renderGfChart();
+}
+
+// ══════════════════════════════════════════
+// SECTOR CHIPS
+// ══════════════════════════════════════════
+function updateSectorChips(){
+  const el=document.getElementById('sectorChips');if(!el)return;
+  const d=RAW[activeLap];if(!d)return;const t=d.lap_time_s;
+  el.innerHTML=[['S1',(t*.33).toFixed(2)+'s'],['S2',(t*.36).toFixed(2)+'s'],['S3',(t*.31).toFixed(2)+'s'],
+    ['EGT',(d.avg_egt||0).toFixed(0)+'°C'],['MaxRPM',(d.max_rpm||0).toLocaleString()],
+    ['BrakeG',Math.abs(d.min_gfx||0).toFixed(2)+'g']].map(([l,v])=>`<div class="chip"><b>${l}</b>${v}</div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// TELEMETRY
+// ══════════════════════════════════════════
+function setTeleMode(m){
+  teleMode=m;
+  const map={speed:['tSpd','gn'],rpm:['tRpm',''],gforce:['tGf',''],egt:['tEgt','']};
+  ['tSpd','tRpm','tGf','tEgt'].forEach(id=>{document.getElementById(id).className='tog';});
+  const [id,cls]=map[m];
+  document.getElementById(id).className='tog on'+(cls?' '+cls:'');
+  renderTeleChart();
+}
+
+function renderOverlayRow(){
+  const el=document.getElementById('lapOverlayRow');if(!el)return;
+  el.innerHTML=LAP_NAMES.map(name=>{
+    const on=overlayLaps[name];const c=lapColor(name);
+    const hexToRgb=h=>{const r=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return r?`${parseInt(r[1],16)},${parseInt(r[2],16)},${parseInt(r[3],16)}`:'99,99,99';};
+    return`<span class="tog${on?' on':''}" id="ov_${name.replace(/ /g,'_')}"
+      style="${on?`background:rgba(${hexToRgb(c)},.18);border-color:rgba(${hexToRgb(c)},.4);color:${c}`:''}"
+      onclick="toggleLapOverlay('${name}')">
+      <span class="tog-dot" style="background:${on?c:'var(--sub)'}"></span>${name}
+    </span>`;
+  }).join('');
+}
+
+function toggleLapOverlay(name){
+  overlayLaps[name]=!overlayLaps[name];
+  renderOverlayRow();renderTeleChart();renderGfChart();
+}
+
+function getChannelData(lapName){
+  const d=RAW[lapName];if(!d?.chart)return[];
+  return d.chart.map(p=>{
+    let y;
+    if(teleMode==='speed')y=p[1];
+    else if(teleMode==='rpm')y=p[2];
+    else if(teleMode==='gforce')y=p[3];
+    else{const idx=Math.min(Math.floor(p[0]/(d.total_dist_m||1)*(d.ghost.length-1)),d.ghost.length-1);y=d.ghost[idx]?.[6]||0;}
+    return{x:p[0],y:parseFloat((y||0).toFixed(2))};
+  });
+}
+
+function renderTeleChart(){
+  const canvas=document.getElementById('teleChart');if(!canvas)return;
+  const datasets=LAP_NAMES.filter(n=>overlayLaps[n]&&RAW[n]).map(name=>({
+    label:name,data:getChannelData(name),
+    borderColor:lapColor(name),
+    backgroundColor:name===activeLap?lapColor(name)+'18':'transparent',
+    fill:name===activeLap,tension:.35,pointRadius:0,
+    borderWidth:name===activeLap?2.2:1.2,
+    borderDash:name===activeLap?[]:[5,3],
+  }));
+  const yLabel={speed:'km/h',rpm:'RPM',gforce:'G total',egt:'°C'}[teleMode];
+  if(teleChartInst)teleChartInst.destroy();
+  teleChartInst=new Chart(canvas,{type:'line',data:{datasets},
+    options:{responsive:true,maintainAspectRatio:false,parsing:false,animation:false,
+      plugins:{legend:{display:false},
+        tooltip:{mode:'index',intersect:false,callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} ${yLabel}`}}},
+      scales:{
+        x:{type:'linear',title:{display:true,text:'Distance (m)',color:'#98989f',font:{size:9,family:'monospace'}},
+           ticks:{color:'#98989f',font:{size:8},maxTicksLimit:9},grid:{color:'rgba(255,255,255,.03)'}},
+        y:{title:{display:true,text:yLabel,color:'#98989f',font:{size:9,family:'monospace'}},
+           ticks:{color:'#98989f',font:{size:8},maxTicksLimit:6},grid:{color:'rgba(255,255,255,.03)'}}
+      }
+    }});
+}
+
+function renderGfChart(){
+  const canvas=document.getElementById('gfChart');if(!canvas)return;
+  const vis=LAP_NAMES.filter(n=>overlayLaps[n]&&RAW[n]);
+  const datasets=vis.map(name=>({
+    label:name,
+    data:RAW[name].ghost.filter((_,i)=>i%3===0).map(p=>({x:p[4],y:p[5]})),
+    backgroundColor:lapColor(name)+(name===activeLap?'cc':'44'),
+    pointRadius:name===activeLap?2.8:1.6,pointHoverRadius:4,
+  }));
+  const leg=document.getElementById('gfLegend');
+  if(leg)leg.innerHTML=vis.map(n=>`<div class="gfl-i"><div class="gfl-d" style="background:${lapColor(n)}"></div>${n}</div>`).join('');
+  if(gfChartInst)gfChartInst.destroy();
+  gfChartInst=new Chart(canvas,{type:'scatter',data:{datasets},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: Lon ${ctx.parsed.x.toFixed(2)}g Lat ${ctx.parsed.y.toFixed(2)}g`}}},
+      scales:{
+        x:{type:'linear',min:-2.3,max:2.3,title:{display:true,text:'Longitudinal G  ← Brake · Accel →',color:'#98989f',font:{size:9,family:'monospace'}},ticks:{color:'#98989f',font:{size:8}},grid:{color:'rgba(255,255,255,.03)'}},
+        y:{type:'linear',min:-1.5,max:1.5,title:{display:true,text:'Lateral G',color:'#98989f',font:{size:9,family:'monospace'}},ticks:{color:'#98989f',font:{size:8}},grid:{color:'rgba(255,255,255,.03)'}}
+      }
+    }});
+}
+
+function setDeltaRef(ref){
+  deltaRef=ref;
+  ['dRef11','dRef10'].forEach(id=>document.getElementById(id).className='tog');
+  document.getElementById(ref==='Lap 11'?'dRef11':'dRef10').className='tog on';
+  document.getElementById('deltaRef').textContent='L12 vs '+ref.replace('Lap ','L');
+  renderDeltaChart();
+}
+
+function renderDeltaChart(){
+  const canvas=document.getElementById('deltaChart');if(!canvas)return;
+  if(!RAW['Lap 12']||!RAW[deltaRef])return;
+  const toBins=arr=>{const m={};arr.forEach(p=>{const b=Math.round(p[0]/5)*5;m[b]=p[1];});return m;};
+  const b12=toBins(RAW['Lap 12'].chart),bR=toBins(RAW[deltaRef].chart);
+  const keys=Array.from(new Set([...Object.keys(b12),...Object.keys(bR)])).map(Number).sort((a,b)=>a-b);
+  const data=keys.filter(k=>b12[k]!=null&&bR[k]!=null).map(k=>({x:k,y:parseFloat((b12[k]-bR[k]).toFixed(2))}));
+  if(deltaChartInst)deltaChartInst.destroy();
+  deltaChartInst=new Chart(canvas,{type:'bar',data:{datasets:[{data,
+    backgroundColor:data.map(p=>p.y>0?'rgba(0,232,100,.72)':'rgba(255,69,58,.72)'),borderWidth:0,borderRadius:1}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,parsing:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y>0?'+':''}${ctx.parsed.y.toFixed(1)} km/h`}}},
+      scales:{
+        x:{type:'linear',ticks:{color:'#98989f',font:{size:8},maxTicksLimit:9},grid:{display:false}},
+        y:{ticks:{color:'#98989f',font:{size:8}},grid:{color:'rgba(255,255,255,.03)'},
+          afterDataLimits(s){const m=Math.max(Math.abs(s.min),Math.abs(s.max))+2;s.min=-m;s.max=m;}}
+      }
+    }});
+}
+
+// ══════════════════════════════════════════
+// GHOST KART
+// ══════════════════════════════════════════
+function updateGhostSelects(){
+  ['ghostA','ghostB'].forEach((id,i)=>{
+    const el=document.getElementById(id);if(!el)return;
+    const cur=el.value;
+    el.innerHTML=LAP_NAMES.map(n=>`<option value="${n}">${n} — ${fmt(RAW[n].lap_time_s)}</option>`).join('');
+    if(LAP_NAMES.includes(cur))el.value=cur;
+    else el.value=LAP_NAMES[i===0?LAP_NAMES.length-1:Math.max(0,LAP_NAMES.length-2)]||LAP_NAMES[0];
+  });
+  updateGhost();
+}
+
+function updateGhost(){
+  const a=document.getElementById('ghostA')?.value||LAP_NAMES[0];
+  const b=document.getElementById('ghostB')?.value||LAP_NAMES[1]||LAP_NAMES[0];
+  document.getElementById('ghost-label').textContent=`${a} vs ${b}`;
+  document.getElementById('gMaxDist').textContent=Math.round(Math.max(RAW[a]?.total_dist_m||0,RAW[b]?.total_dist_m||0))+'m';
+  repaintMap('ghostMap');updateGhostHUD();
+}
+
+function onScrub(v){
+  ghostIdx=parseFloat(v);
+  document.getElementById('scrubFill').style.width=v+'%';
+  repaintMap('ghostMap');updateGhostHUD();
+}
+
+function updateGhostHUD(){
+  const a=document.getElementById('ghostA')?.value||LAP_NAMES[0];
+  const b=document.getElementById('ghostB')?.value||LAP_NAMES[1]||LAP_NAMES[0];
+  if(!RAW[a]||!RAW[b])return;
+  const pA=RAW[a].ghost,pB=RAW[b].ghost;
+  const iA=Math.min(Math.floor(ghostIdx/100*(pA.length-1)),pA.length-1);
+  const iB=Math.min(Math.floor(ghostIdx/100*(pB.length-1)),pB.length-1);
+  const ptA=pA[iA],ptB=pB[iB];
+  document.getElementById('gDistLbl').textContent='~'+Math.round(ghostIdx/100*(RAW[a].total_dist_m||0))+'m';
+  const g=id=>document.getElementById(id);
+  g('h-sa').textContent=ptA[2].toFixed(0);g('h-sa-l').textContent='SPD '+a.replace('Lap ','L');
+  g('h-sb').textContent=ptB[2].toFixed(0);g('h-sb-l').textContent='SPD '+b.replace('Lap ','L');
+  g('h-ra').textContent=(ptA[3]/1000).toFixed(1)+'k';g('h-rb').textContent=(ptB[3]/1000).toFixed(1)+'k';
+  g('h-ga').textContent=Math.sqrt(ptA[4]**2+ptA[5]**2).toFixed(2)+'g';
+  g('h-gb').textContent=Math.sqrt(ptB[4]**2+ptB[5]**2).toFixed(2)+'g';
+  const tA=ghostIdx/100*RAW[a].lap_time_s,tB=ghostIdx/100*RAW[b].lap_time_s;
+  const delta=tA-tB;
+  g('c-ta').textContent=fmt(tA);g('c-tb').textContent=fmt(tB);
+  g('c-na').textContent=a;g('c-nb').textContent=b;
+  const dEl=g('c-delta');dEl.textContent=(delta>0?'+':'')+delta.toFixed(2)+'s';
+  dEl.style.color=delta>0?'#ff453a':delta<0?'#00e864':'#98989f';
+}
+
+function togglePlay(){
+  const btn=document.getElementById('playBtn');
+  if(playAnim){clearInterval(playAnim);playAnim=null;
+    btn.className='play-btn';document.getElementById('playIcon').textContent='▶';
+    document.getElementById('playLabel').textContent='Animate Ghost Karts';return;}
+  if(ghostIdx>=99.5)ghostIdx=0;
+  btn.className='play-btn playing';document.getElementById('playIcon').textContent='⏸';
+  document.getElementById('playLabel').textContent='Playing…';
+  playAnim=setInterval(()=>{
+    ghostIdx=Math.min(100,ghostIdx+0.3);
+    document.getElementById('ghostScrub').value=ghostIdx;
+    document.getElementById('scrubFill').style.width=ghostIdx+'%';
+    repaintMap('ghostMap');updateGhostHUD();
+    if(ghostIdx>=100){clearInterval(playAnim);playAnim=null;
+      btn.className='play-btn';document.getElementById('playIcon').textContent='▶';
+      document.getElementById('playLabel').textContent='Animate Ghost Karts';}
+  },40);
+}
+
+// ══════════════════════════════════════════
+// AI INSIGHTS — fully dynamic, rebuilt on every new lap import
+// ══════════════════════════════════════════
+function generateInsights(){
+  const sorted=[...LAP_NAMES].sort((a,b)=>RAW[a].lap_time_s-RAW[b].lap_time_s);
+  const best=sorted[0],worst=sorted[sorted.length-1];
+  const bestD=RAW[best],worstD=RAW[worst];
+  const gap=(worstD.lap_time_s-bestD.lap_time_s).toFixed(1);
+
+  // Speed delta zones
+  function toBins(arr){const m={};arr.forEach(p=>{const b=Math.round(p[0]/5)*5;m[b]=p[1];});return m;}
+  let bestZones=[];let lossZones=[];
+  if(LAP_NAMES.length>=2){
+    const second=sorted[1];
+    const bBest=toBins(RAW[best].chart),bSec=toBins(RAW[second]?.chart||[]);
+    const keys=Array.from(new Set([...Object.keys(bBest),...Object.keys(bSec)])).map(Number).sort((a,b)=>a-b);
+    const deltas=keys.filter(k=>bBest[k]!=null&&bSec[k]!=null).map(k=>({d:k,v:bBest[k]-bSec[k]}));
+    bestZones=deltas.filter(x=>x.v>4).sort((a,b)=>b.v-a.v).slice(0,3);
+    lossZones=deltas.filter(x=>x.v<-4).sort((a,b)=>a.v-b.v).slice(0,3);
+  }
+
+  // EGT trend
+  const egtVals=LAP_NAMES.map(n=>({n,e:RAW[n].avg_egt||0}));
+  const egtRange=Math.max(...egtVals.map(x=>x.e))-Math.min(...egtVals.map(x=>x.e));
+  const egtLine=egtVals.map(x=>`${x.n}: ${x.e.toFixed(0)}°`).join(' → ');
+
+  // Braking progression
+  const brkVals=LAP_NAMES.map(n=>({n,b:Math.abs(RAW[n].min_gfx||0)}));
+  const maxBrk=brkVals.reduce((a,b)=>a.b>b.b?a:b);
+
+  // RPM
+  const rpmVals=LAP_NAMES.map(n=>({n,r:RAW[n].max_rpm||0}));
+  const maxRpm=rpmVals.reduce((a,b)=>a.r>b.r?a:b);
+
+  // Theo best (33/36/31 split)
+  const theoBest=(bestD.lap_time_s*.97).toFixed(1);
+  const theoDelta=(bestD.lap_time_s-parseFloat(theoBest)).toFixed(2);
+
+  const ins=[];
+
+  // 1. Best vs worst
+  ins.push({i:'🏁',c:'var(--green)',bg:'rgba(0,232,100,.1)',
+    t:`${best} is ${gap}s faster than ${worst}`,
+    d:`${best} achieved ${fmt(bestD.lap_time_s)} with ${bestD.max_speed?.toFixed(1)} km/h top speed. ${worst} posted ${fmt(worstD.lap_time_s)} — a ${gap}s deficit. Gap is likely a mix of corner entry speed and engine warming.`,
+    m:`Fastest: ${fmt(bestD.lap_time_s)} · Slowest: ${fmt(worstD.lap_time_s)} · Δ ${gap}s`,mb:'rgba(0,232,100,.12)',mc:'var(--green)'});
+
+  // 2. Top speed zones
+  if(bestZones.length>0){
+    ins.push({i:'⚡',c:'var(--yellow)',bg:'rgba(255,214,10,.1)',
+      t:`Speed advantage zones in ${best}`,
+      d:`${best} is fastest in ${bestZones.length} distinct zone${bestZones.length>1?'s':''}. The biggest advantage is at ~${bestZones[0].d}m (+${bestZones[0].v.toFixed(1)} km/h). These are likely straights or corner exits — focus on replicating this commitment on every lap.`,
+      m:`Top gain zone: ~${bestZones[0].d}m (+${bestZones[0].v.toFixed(1)} km/h)`,mb:'rgba(255,214,10,.12)',mc:'var(--yellow)'});
+  }
+
+  // 3. Loss zones
+  if(lossZones.length>0){
+    ins.push({i:'🔴',c:'var(--red)',bg:'rgba(255,69,58,.1)',
+      t:`Time loss zones in ${best}`,
+      d:`Despite being the fastest lap overall, ${best} loses speed vs ${sorted[1]} at ~${lossZones[0].d}m (${lossZones[0].v.toFixed(1)} km/h). This is a corner where mid-corner speed can be improved — the theoretical best has margin here.`,
+      m:`Biggest loss: ~${lossZones[0].d}m (${lossZones[0].v.toFixed(1)} km/h vs ${sorted[1]})`,mb:'rgba(255,69,58,.12)',mc:'var(--red)'});
+  }
+
+  // 4. EGT
+  ins.push({i:'🌡',c:'var(--orange)',bg:'rgba(255,159,10,.1)',
+    t:`EGT progression across ${LAP_NAMES.length} lap${LAP_NAMES.length>1?'s':''}`,
+    d:`Exhaust Gas Temperature rises ${egtRange.toFixed(0)}°C across your loaded laps (${egtLine}). A rising EGT typically means the engine is reaching optimal operating temperature. If EGT exceeds 600°C, consider jetting changes to protect the engine.`,
+    m:`EGT range: +${egtRange.toFixed(0)}°C · Max: ${Math.max(...egtVals.map(x=>x.e)).toFixed(0)}°C`,mb:'rgba(255,159,10,.12)',mc:'var(--orange)'});
+
+  // 5. Braking
+  ins.push({i:'💪',c:'var(--blue)',bg:'rgba(10,132,255,.1)',
+    t:`Peak braking: ${maxBrk.b.toFixed(2)}g in ${maxBrk.n}`,
+    d:`${maxBrk.n} shows the hardest braking commitment at ${maxBrk.b.toFixed(2)}g. ${brkVals.map(x=>`${x.n}: ${x.b.toFixed(2)}g`).join(' · ')}. Higher braking forces generally mean later braking points — keep monitoring for consistency across laps.`,
+    m:`Peak brake: ${maxBrk.b.toFixed(2)}g in ${maxBrk.n}`,mb:'rgba(10,132,255,.12)',mc:'var(--blue)'});
+
+  // 6. Theoretical best
+  ins.push({i:'🎯',c:'var(--green)',bg:'rgba(0,232,100,.1)',
+    t:`Theoretical best: ~0:${theoBest}s`,
+    d:`Taking the best sector estimates from all ${LAP_NAMES.length} lap${LAP_NAMES.length>1?'s':''} gives a theoretical best of ~${theoBest}s — ${theoDelta}s faster than ${best}. Focus on the loss zones identified above to close this gap.`,
+    m:`Theo. best: 0:${theoBest} · Margin: ${theoDelta}s`,mb:'rgba(0,232,100,.12)',mc:'var(--green)'});
+
+  // 7. RPM / Gear
+  ins.push({i:'🏎',c:'var(--yellow)',bg:'rgba(255,214,10,.1)',
+    t:`Peak RPM: ${maxRpm.r.toLocaleString()} in ${maxRpm.n}`,
+    d:`${rpmVals.map(x=>`${x.n}: ${x.r.toLocaleString()}`).join(' · ')}. ${maxRpm.r>14000?'RPM above 14,000 indicates you are reaching near-limiter on the main straight — gear ratio appears well matched for this circuit.':'If RPM is below 13,000 at the end of the straight, consider a taller gear ratio to unlock more top speed.'}`,
+    m:`Peak RPM: ${maxRpm.r.toLocaleString()} · ${maxRpm.r>14000?'Gear ratio ✓ optimal':'Review gear ratio'}`,mb:'rgba(255,214,10,.12)',mc:'var(--yellow)'});
+
+  // 8. Multi-lap trend
+  if(LAP_NAMES.length>=3){
+    const times=sorted.map(n=>fmt(RAW[n].lap_time_s));
+    ins.push({i:'📈',c:'var(--teal)',bg:'rgba(90,200,250,.1)',
+      t:`Lap time trend across ${LAP_NAMES.length} laps`,
+      d:`Sorted times: ${times.join(' → ')}. ${sorted[0]===LAP_NAMES[LAP_NAMES.length-1]?'Your pace is improving — the most recent lap is also your fastest. Continue building on this momentum.':'Your fastest lap is not your most recent one. Review what was different in your best lap — braking points, corner exits, or track conditions.'}`,
+      m:`Range: ${fmt(worstD.lap_time_s)} → ${fmt(bestD.lap_time_s)} (Δ ${gap}s)`,mb:'rgba(90,200,250,.12)',mc:'var(--teal)'});
+  }
+
+  return ins;
+}
+
+function renderInsights(){
+  const el=document.getElementById('insightsList');if(!el)return;
+  // Always rebuild — never cache. Called on import, tab switch, and lap removal.
+  el.innerHTML='';
+  const badge=document.getElementById('insights-lap-badge');
+  if(badge)badge.textContent=LAP_NAMES.length+' lap'+(LAP_NAMES.length>1?'s':'');
+  const ins=generateInsights();
+  el.innerHTML=ins.map(x=>`<div class="insight-card">
+    <div class="ins-icon" style="background:${x.bg}">${x.i}</div>
+    <div style="flex:1;min-width:0">
+      <div class="ins-title" style="color:${x.c}">${x.t}</div>
+      <div class="ins-desc">${x.d}</div>
+      <div class="ins-metric" style="background:${x.mb};color:${x.mc}">${x.m}</div>
+    </div>
+  </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// IMPORT
+// ══════════════════════════════════════════
+function renderImportedList(){
+  const el=document.getElementById('importedList');if(!el)return;
+  el.innerHTML=LAP_NAMES.map(name=>`<div class="imp-item">
+    <div class="imp-l">
+      <div class="imp-dot" style="background:${lapColor(name)}"></div>
+      <div><div class="imp-name">${name}</div>
+        <div class="imp-meta">${fmt(RAW[name].lap_time_s)} · ${(RAW[name].max_speed||0).toFixed(1)} km/h · ${Math.round(RAW[name].total_dist_m||0)}m</div>
+      </div>
+    </div>
+    <button class="imp-rm" onclick="removeLap('${name}')" title="Remove">×</button>
+  </div>`).join('');
+}
+
+function removeLap(name){
+  if(BASE_LAPS.includes(name)){alert('Pre-loaded laps cannot be removed.');return;}
+  if(!confirm(`Remove ${name}?`))return;
+  delete RAW[name];delete COLORS[name];delete overlayLaps[name];delete mapVisLaps[name];
+  LAP_NAMES=LAP_NAMES.filter(n=>n!==name);
+  if(activeLap===name)activeLap=LAP_NAMES[LAP_NAMES.length-1]||LAP_NAMES[0];
+  GPS_BOUNDS=getGPSBounds();refreshAll();renderImportedList();
+}
+
+function handleFiles(files){
+  Array.from(files).forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{try{parseAlfanoCSV(e.target.result,f.name);}catch(err){alert('Parse error: '+f.name+'\n'+err.message);}};
+    r.readAsText(f);
+  });
+}
+function handleDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');handleFiles(e.dataTransfer.files);}
+
+function parseAlfanoCSV(text,filename){
+  const lines=text.trim().split(/\r?\n/);
+  const header=lines[0].split(',');
+  const cols={};header.forEach((h,i)=>{cols[h.trim()]=i;});
+  const need=['Speed GPS','Lat.','RPM','Lon.','Gf. X','Gf. Y','T2'];
+  const missing=need.filter(k=>!cols.hasOwnProperty(k));
+  if(missing.length)throw new Error('Missing columns: '+missing.join(', '));
+
+  function hav(la1,lo1,la2,lo2){
+    const R=6371000,p=Math.PI/180;
+    const a=Math.sin((la2-la1)*p/2)**2+Math.cos(la1*p)*Math.cos(la2*p)*Math.sin((lo2-lo1)*p/2)**2;
+    return R*2*Math.asin(Math.min(1,Math.sqrt(Math.max(0,a))));
+  }
+
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const v=lines[i].split(',');if(v.length<10)continue;
+    const lat=parseFloat(v[cols['Lat.']])/1e6,lon=parseFloat(v[cols['Lon.']])/1e6;
+    if(isNaN(lat)||isNaN(lon)||lat===0||lon===0)continue;
+    rows.push({spd:parseFloat(v[cols['Speed GPS']])/10,rpm:parseInt(v[cols['RPM']])||0,lat,lon,
+      gx:(parseInt(v[cols['Gf. X']])-1000)/100,gy:(parseInt(v[cols['Gf. Y']])-1000)/100,egt:parseFloat(v[cols['T2']])/10});
+  }
+  if(rows.length<10)throw new Error('Too few valid rows ('+rows.length+').');
+
+  let dist=0;
+  const pts=rows.map((r,i)=>{
+    if(i>0)dist+=hav(rows[i-1].lat,rows[i-1].lon,r.lat,r.lon);
+    return[r.lat,r.lon,r.spd,r.rpm,r.gx,r.gy,r.egt,r.gx>0.1?1:0,r.gx<-0.2?1:0];
+  });
+
+  const nm=filename.match(/LAP_0*(\d+)/i);
+  let lapName='Lap '+(nm?nm[1]:LAP_NAMES.length+1);
+  let sfx=0;while(RAW[lapName]){sfx++;lapName='Lap '+(nm?nm[1]:(LAP_NAMES.length+sfx))+'_'+sfx;}
+
+  const spds=rows.map(r=>r.spd),rpms=rows.map(r=>r.rpm),gxs=rows.map(r=>r.gx),gys=rows.map(r=>r.gy);
+  RAW[lapName]={
+    lap_time_s:rows.length/10,total_dist_m:parseFloat(dist.toFixed(1)),
+    max_speed:Math.max(...spds),avg_speed:spds.reduce((a,b)=>a+b)/spds.length,
+    max_rpm:Math.max(...rpms),avg_rpm:Math.round(rpms.reduce((a,b)=>a+b)/rpms.length),
+    max_gfx:Math.max(...gxs),min_gfx:Math.min(...gxs),max_gfy:Math.max(...gys),min_gfy:Math.min(...gys),
+    avg_egt:parseFloat((rows.reduce((a,r)=>a+r.egt,0)/rows.length).toFixed(1)),
+    ghost:pts,
+    chart:pts.filter((_,i)=>i%3===0).map((p,j)=>[
+      parseFloat(((j*3/(pts.length-1||1))*dist).toFixed(1)),p[2],p[3],
+      parseFloat(Math.sqrt(p[4]**2+p[5]**2).toFixed(3))]),
+  };
+  const ec=['#ff9f0a','#bf5af2','#ff375f','#5ac8fa','#30d158','#ffd60a'];
+  COLORS[lapName]=ec[LAP_NAMES.length%ec.length];
+  overlayLaps[lapName]=true;mapVisLaps[lapName]=true;
+  if(!LAP_NAMES.includes(lapName))LAP_NAMES.push(lapName);
+  GPS_BOUNDS=getGPSBounds();
+  refreshAll();renderImportedList();
+  const _b=document.getElementById('importBadge');
+  const _bt=document.getElementById('btab-import');
+  if(_b){_b.textContent=LAP_NAMES.length;_b.style.display='flex';}
+  if(_bt)_bt.classList.add('has-badge');
+  switchTab('overview');
+  showToast('✓ '+lapName+' imported  ·  '+fmt(RAW[lapName].lap_time_s));
+}
+
+function refreshAll(){
+  renderAllPills();renderLapList();renderOverlayRow();updateSectorChips();updateGhostSelects();
+  const cnt=LAP_NAMES.length+' lap'+(LAP_NAMES.length>1?'s':'');
+  ['ov-count','lap-count-lbl'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=cnt;});
+  ['mainMap','ghostMap'].forEach(id=>{const vp=document.getElementById(id);if(vp?._repaint)vp._repaint();});
+  if(teleChartInst)renderTeleChart();
+  if(gfChartInst)renderGfChart();
+  if(deltaChartInst)renderDeltaChart();
+  // Always re-render insights (they are now fully dynamic)
+  renderInsights();
+  renderMapLapToggles();
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+// ════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════
+function showToast(msg,dur){
+  dur=dur||3000;
+  let t=document.getElementById('_toast');
+  if(!t){
+    t=document.createElement('div');t.id='_toast';
+    t.style.cssText='position:fixed;bottom:calc(var(--bar-h) + 16px);left:50%;'+
+      'transform:translateX(-50%) translateY(20px);'+
+      'background:rgba(26,26,38,.97);color:#f5f5f7;'+
+      'padding:11px 22px;border-radius:24px;font-size:13px;font-weight:500;'+
+      'white-space:nowrap;z-index:3000;'+
+      'backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);'+
+      'border:.5px solid rgba(255,255,255,.14);'+
+      'box-shadow:0 8px 36px rgba(0,0,0,.7);'+
+      'transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1);'+
+      'opacity:0;pointer-events:none;'+
+      'max-width:calc(100vw - 48px);text-align:center;'+
+      'font-family:-apple-system,BlinkMacSystemFont,sans-serif';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  }));
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>{
+    t.style.opacity='0';t.style.transform='translateX(-50%) translateY(12px)';
+  },dur);
+}
+
+// ═══════════════════════════════════════
+// TOAST NOTIFICATION
+// ═══════════════════════════════════════
+function showToast(msg,dur){
+  dur=dur||3000;
+  var t=document.getElementById('_a7toast');
+  if(!t){
+    t=document.createElement('div');t.id='_a7toast';
+    t.style.cssText='position:fixed;bottom:calc(var(--bar-h) + 16px);left:50%;'+
+      'transform:translateX(-50%) translateY(20px);'+
+      'background:rgba(22,22,34,.97);color:#f5f5f7;'+
+      'padding:11px 22px;border-radius:24px;font-size:13px;font-weight:500;'+
+      'white-space:nowrap;z-index:3000;'+
+      'backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);'+
+      'border:.5px solid rgba(255,255,255,.15);'+
+      'box-shadow:0 8px 36px rgba(0,0,0,.7);'+
+      'transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1);'+
+      'opacity:0;pointer-events:none;'+
+      'max-width:calc(100vw - 48px);text-align:center;'+
+      'font-family:-apple-system,BlinkMacSystemFont,sans-serif';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  });});
+  clearTimeout(t._t);
+  t._t=setTimeout(function(){
+    t.style.opacity='0';t.style.transform='translateX(-50%) translateY(12px)';
+  },dur);
+}
+
+// ═══════════════════════════════════════
+// INSTALL PROMPT
+// ═══════════════════════════════════════
+var _dip=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();_dip=e;
+  var b=document.getElementById('installBtn');if(b)b.style.display='flex';
+});
+window.addEventListener('appinstalled',function(){
+  showToast('\u2713 App installed \u2014 open from your home screen');
+  var b=document.getElementById('installBtn');if(b)b.style.display='none';
+});
+function triggerInstall(){
+  if(_dip){
+    _dip.prompt();
+    _dip.userChoice.then(function(r){
+      if(r.outcome==='accepted')showToast('\u2713 Installing\u2026');
+      _dip=null;
+    });
+  } else {
+    showToast('\ud83d\udcf1 Safari: tap \u238e Share \u2192 Add to Home Screen');
+  }
+}
+
+// ═══════════════════════════════════════
+// SERVICE WORKER
+// ═══════════════════════════════════════
+function registerSW(){
+  if(!('serviceWorker' in navigator))return;
+  var sw="const C='a7v2';"+
+    "self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.add(self.location.href);}).then(function(){return self.skipWaiting();}));});"+
+    "self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});"+
+    "self.addEventListener('fetch',function(e){e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request);}));});";
+  try{
+    var blob=new Blob([sw],{type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob))
+      .then(function(){console.log('A7 SW: offline ready');})
+      .catch(function(e){console.log('SW skip:',e.message);});
+  }catch(e){console.log('SW blob:',e.message);}
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.addEventListener('DOMContentLoaded',function(){
+  renderAllPills();renderLapList();renderOverlayRow();updateSectorChips();
+  renderImportedList();updateGhostSelects();renderInsights();
+
+  setTimeout(function(){
+    setupMap('mainMap',drawMainMap);
+    renderTeleChart();renderGfChart();renderDeltaChart();
+  },80);
+
+  window.addEventListener('resize',function(){
+    ['mainMap','ghostMap','teleMap'].forEach(function(id){
+      var vp=document.getElementById(id);if(vp&&vp._repaint)vp._repaint();
+    });
+  });
+
+  registerSW();
+
+  var standalone=window.navigator.standalone===true||
+    window.matchMedia('(display-mode:standalone)').matches;
+  if(standalone){
+    document.documentElement.classList.add('pwa-mode');
+    setTimeout(function(){showToast('\ud83c\udfce\ufe0f  Kart Telemetry ready',2500);},900);
+  }
+});
+</script>
+
+<!-- iOS PWA Bottom Tab Bar -->
+<div class="bottom-bar">
+  <div class="bar-tabs">
+    <div class="bar-tab active" id="btab-overview" onclick="switchTab('overview')">
+      <span class="bar-tab-icon">📊</span>
+      <span class="bar-tab-label">Overview</span>
+    </div>
+    <div class="bar-tab" id="btab-telemetry" onclick="switchTab('telemetry')">
+      <span class="bar-tab-icon">📈</span>
+      <span class="bar-tab-label">Telemetry</span>
+    </div>
+    <div class="bar-tab" id="btab-map" onclick="switchTab('map')">
+      <span class="bar-tab-icon">🗺️</span>
+      <span class="bar-tab-label">Track</span>
+    </div>
+    <div class="bar-tab" id="btab-ghost" onclick="switchTab('ghost')">
+      <span class="bar-tab-icon">👻</span>
+      <span class="bar-tab-label">Ghost</span>
+    </div>
+    <div class="bar-tab" id="btab-insights" onclick="switchTab('insights')">
+      <span class="bar-tab-icon">💡</span>
+      <span class="bar-tab-label">Insights</span>
+    </div>
+    <div class="bar-tab badged" id="btab-import" onclick="switchTab('import')">
+      <span class="bar-tab-icon">⬆️</span>
+      <span class="bar-tab-label">Import</span>
+      <span class="bar-tab-badge" id="importBadge">+</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
